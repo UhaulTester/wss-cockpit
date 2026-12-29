@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSS Collection Cockpit v2.7 (PTP PRO) — Installer</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #0f172a;
+      --card: #131c31;
+      --card-hover: #18233d;
+      --border: #26334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #FF5113;
+      --accent-glow: rgba(255, 81, 19, 0.35);
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(255, 81, 19, 0.12), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(59, 130, 246, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+
+    /* Minimal Install Header */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 81, 19, 0.14);
+      color: #fdba74;
+      border: 1px solid rgba(255, 81, 19, 0.4);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      background: var(--card-hover);
+      color: #fff;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 4px 14px rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+    }
+    .panel { display: none; animation: fadeIn .16s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .install-zone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #0a101d;
+      border: 1.5px dashed #3b4b6b;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 12px 0 10px;
+    }
+    .drag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FF6428, #FF5113);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: grab;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .drag-btn:active { cursor: grabbing; transform: scale(0.98); }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+
+    kbd {
+      background: #0a101d;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #f8fafc;
+    }
+    .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+    .callout {
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .callout.amber {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+    .callout.blue {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .mini {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .mini strong { display: block; margin-bottom: 4px; color: #f8fafc; font-size: 14px; }
+    .mini span { color: var(--muted); font-size: 13px; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 14px 0 6px;
+    }
+    .stat-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 24px; font-weight: 800; color: #fff; }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; background: #0b1220; }
+    tr:last-child td { border-bottom: none; }
+    .tag-new {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      margin-left: 6px;
+    }
+    .code-box {
+      width: 100%;
+      height: 110px;
+      background: #070b14;
+      color: #93c5fd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+
+    /* FAQ */
+    .faq-search {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #0a101d;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .faq-search:focus { outline: none; border-color: var(--blue); }
+    details {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--muted); font-size: 18px; font-weight: 600; }
+    details[open] summary::after { content: '−'; color: var(--accent); }
+    details .ans {
+      padding: 10px 16px 14px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      border-top: 1px solid rgba(51, 65, 85, 0.45);
+    }
+
+    /* ===== FULL-FIDELITY INTERACTIVE COCKPIT PREVIEW ===== */
+    .ck-sim-wrap {
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #090d16;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    #ck-top {
+      min-height: 48px;
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      color: #f8fafc;
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ck-brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .ck-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .ck-pill {
+      background: rgba(30,41,59,.85);
+      border: 1px solid #334155;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    #ck-prog-bar { height: 3px; background: #1e293b; width: 100%; }
+    #ck-prog-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); width: 0%; transition: width .3s ease; }
+    #ck-main {
+      display: grid;
+      grid-template-columns: 235px 295px 1fr;
+      min-height: 510px;
+      background: #f8fafc;
+    }
+    @media (max-width: 960px) {
+      #ck-main { grid-template-columns: 1fr; }
+      #ck-rail, #ck-deck { border-right: none !important; border-bottom: 1px solid #e2e8f0; }
+    }
+    #ck-rail {
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+    #ck-rail-top { padding: 9px; border-bottom: 1px solid #e2e8f0; background: #fcfcfd; }
+    #ck-q {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+      background: #fff;
+      color: #0f172a;
+    }
+    #ck-q:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    #ck-flts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 7px;
+    }
+    #ck-flts button {
+      padding: 4px 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #ck-flts button.act {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+    #ck-srt {
+      width: 100%;
+      margin-top: 6px;
+      padding: 5px 7px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #334155;
+      background: #fff;
+      cursor: pointer;
+    }
+    #ck-list { flex: 1; overflow-y: auto; padding: 6px; max-height: 410px; }
+    .ck-item {
+      padding: 8px 9px;
+      margin-bottom: 3px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid transparent;
+      transition: all .12s;
+    }
+    .ck-item:hover { background: #f8fafc; border-color: #e2e8f0; }
+    .ck-item.sel { background: #eff6ff; border-color: #bfdbfe; }
+    .ck-item.done { opacity: .55; }
+    #ck-deck {
+      background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ck-hero {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.03);
+    }
+    .ck-bal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+    .ck-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; }
+    .ck-ph {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ck-ph:hover { border-color: #93c5fd; }
+    .ck-ph.bad { background: #fef2f2; border-color: #fecaca; }
+    .ck-num { font-size: 13.5px; font-weight: 700; cursor: pointer; color: #0f172a; }
+    .ck-num:hover { color: #2563eb; }
+    .ck-ph.bad .ck-num { text-decoration: line-through; color: #dc2626; }
+    .ck-act {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .ck-act:hover { filter: brightness(1.06); }
+    #ck-stage {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      min-width: 0;
+    }
+    #ck-stage-hdr {
+      min-height: 36px;
+      padding: 6px 12px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    #ck-notes-body {
+      flex: 1;
+      background: #f8fafc;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ck-note-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.03);
+    }
+    .ck-ta {
+      width: 100%;
+      height: 58px;
+      font-size: 12px;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      resize: vertical;
+      font-family: inherit;
+      color: #0f172a;
+    }
+    .ck-ta:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    .ck-disp {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 7px 0;
+    }
+    @media (max-width: 600px) { .ck-disp { grid-template-columns: 1fr; } }
+    .ck-disp-col {
+      padding: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ck-qbtn {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 7px;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .ck-qbtn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .ck-cal-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px;
+      margin-top: 3px;
+      box-shadow: 0 4px 12px rgba(15,23,42,.08);
+      display: none;
+    }
+    .ck-cal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .ck-cal-nav {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .ck-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+    .ck-cal-dow { font-size: 9px; font-weight: 700; color: #64748b; padding: 2px 0; }
+    .ck-cal-day {
+      font-size: 10px;
+      padding: 3px 0;
+      border-radius: 4px;
+      border: none;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .ck-cal-day:hover { background: #2563eb; color: #fff; }
+    .ck-cal-day.tod { border: 1px solid #2563eb; color: #1d4ed8; }
+    .ck-tbl {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 4px;
+      font-size: 11px;
+      margin-top: 0;
+    }
+    .ck-tbl th {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 9.5px;
+      padding: 0 8px 2px;
+    }
+    .ck-tbl td {
+      background: #fff;
+      padding: 6px 8px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .ck-tbl td:first-child { border-left: 1px solid #e2e8f0; border-radius: 6px 0 0 6px; }
+    .ck-tbl td:last-child { border-right: 1px solid #e2e8f0; border-radius: 0 6px 6px 0; white-space: nowrap; }
+    .ck-tbl tr.crit td:first-child { border-left: 4px solid #ef4444; }
+    .ck-tbl tr.crit td { background: #fffafa; color: #991b1b; }
+    .ck-tbl tr.sys td { background: #f8fafc; color: #64748b; font-size: 10.5px; }
+    #ck-reopen-sim {
+      display: none;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 24px auto;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      border: 1px solid var(--green);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: all .25s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-title">
+        <h1>⚡ WSS Collection Cockpit</h1>
+        <span class="pill"><span class="dot"></span> v2.7 · PTP PRO</span>
+      </div>
+      <div style="color:var(--muted);font-size:13px;">Bookmarklet Installer</div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="install">🚀 Install</button>
+      <button class="tab-btn" data-tab="features">✨ Features</button>
+      <button class="tab-btn" data-tab="preview">🎮 Interactive Preview</button>
+      <button class="tab-btn" data-tab="shortcuts">⌨️ Keys &amp; Workflow</button>
+      <button class="tab-btn" data-tab="faq">❓ FAQ</button>
+    </nav>
+
+    <!-- TAB 1: INSTALL ONLY -->
+    <section id="tab-install" class="panel active">
+      <div class="card">
+        <h2><span class="step-num">1</span> Show Your Bookmarks Bar</h2>
+        <p style="margin:0;color:#cbd5e1;">Look right underneath the address bar (where the website name goes). Do you see a row of saved links/bookmarks?</p>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="mini">
+            <strong>Yes, I see it</strong>
+            <span>Great! Move straight to Step 2 below.</span>
+          </div>
+          <div class="mini">
+            <strong>No, it's hidden</strong>
+            <span>Hold <kbd>Ctrl</kbd> + <kbd>Shift</kbd> and tap <kbd>B</kbd> once on your keyboard (on Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>). That row will pop open.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-num">2</span> Drag the Orange Button to That Bar</h2>
+        <p style="margin:0;color:#cbd5e1;">Put your mouse on the orange button below, <strong>hold down the left mouse button</strong>, pull it up onto your bookmarks bar, and let go. <em>(Don't just click it here—dragging saves it.)</em></p>
+        <div class="install-zone">
+          <a id="bm-link" class="drag-btn" href="javascript:(function(){const c=atob(&quot;KGZ1bmN0aW9uKCl7Wyd3c3MtY29ja3BpdC12MycsJ3dzcy1jazMnLCd3c3MtY2NvLW92ZXJsYXknLCd3c3MtY2stc3R5bGUnLCdjay1yZW9wZW4nLCd3c3MtY2NvLXJlb3BlbiddLmZvckVhY2goaWQ9Pntjb25zdCBlbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCk7aWYoZWwpZWwucmVtb3ZlKCk7fSk7Y29uc3QgT0lEPSd3c3MtY29ja3BpdC12MycsRkI9J2h0dHBzOi8vdS1oYXVsLWNvbGxlY3Rpb24tY2FsbHMtZGVmYXVsdC1ydGRiLmZpcmViYXNlaW8uY29tJyxhbT1sb2NhdGlvbi5wYXRobmFtZS5tYXRjaCgvXC9BZmZpbGlhdGVcLyhbXlwvXSspL2kpLEFGRj1hbT9hbVsxXTonJztpZighQUZGKXthbGVydCgnT3BlbiBXU1MgQ29sbGVjdGlvbiBXb3Jrc2hlZXQgZmlyc3QuJyk7cmV0dXJuO31jb25zdCByb3dzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5yZXBvcnQgdGJvZHkgdHInKTtpZighcm93cy5sZW5ndGgpe2FsZXJ0KCdObyByZXBvcnQgcm93cyBmb3VuZC4nKTtyZXR1cm47fWNvbnN0IGN1c3RzPVtdO2xldCBjdXI9bnVsbDtyb3dzLmZvckVhY2gocj0+e2NvbnN0IHRkcz1yLnF1ZXJ5U2VsZWN0b3JBbGwoJ3RkJyk7aWYoIXRkcy5sZW5ndGgpcmV0dXJuO2lmKHIuY2xhc3NMaXN0LmNvbnRhaW5zKCdpdGVtLWhlYWRlcicpKXtpZihjdXIpY3VzdHMucHVzaChjdXIpO2NvbnN0IGE9dGRzWzBdLnF1ZXJ5U2VsZWN0b3IoJ2EnKSxjbj1hP2EudGV4dENvbnRlbnQudHJpbSgpOicnO2xldCBpZD0nJztpZihhKXtjb25zdCBtPShhLmdldEF0dHJpYnV0ZSgnZGF0YS1iaW5kJyl8fCcnKS5tYXRjaCgvcGVyZm9ybUFjdGlvblwoW14sXSssW14sXSssXHMqJyhbYS1mMC05XC1dKyknL2kpO2lmKG0paWQ9bVsxXTt9Y3VyPXtjbjpjbixpZDppZCxubDppZD8nL0FmZmlsaWF0ZS8nK0FGRisnL0NvbnRyYWN0L1VuaXRDcml0aWNhbE5vdGVzLycraWQrJz9wYWdlTnVtYmVyPTEnOicnLHJtOnRkc1sxXT90ZHNbMV0udGV4dENvbnRlbnQudHJpbSgpOicnLHB0OnRkc1syXT90ZHNbMl0udGV4dENvbnRlbnQudHJpbSgpOicnLGRsOnRkc1s0XT90ZHNbNF0udGV4dENvbnRlbnQudHJpbSgpOicnLGZlOnRkc1s1XT90ZHNbNV0udGV4dENvbnRlbnQudHJpbSgpOicnLHJuOnRkc1s2XT90ZHNbNl0udGV4dENvbnRlbnQudHJpbSgpOicnLHRvdDp0ZHNbOF0/dGRzWzhdLnRleHRDb250ZW50LnRyaW0oKTonJyxubTonJyxwMTonJyxwMjonJyxwMzonJyxhYzonJyxhcDonJyxscGQ6JycsbHBhOicnLHNtczonJyxjcjpmYWxzZSxvdkxvYWRlZDpmYWxzZSxvdlBoczpudWxsfTt9ZWxzZSBpZihjdXIpe2NvbnN0IHNhPXIucXVlcnlTZWxlY3RvcignYVtpZCo9Il9zbXNCdWJibGUiXScpO2lmKHNhKXtjb25zdCBzbT0oc2EuZ2V0QXR0cmlidXRlKCdkYXRhLWJpbmQnKXx8JycpLnJlcGxhY2UoLyYjMzk7L2csIiciKS5tYXRjaCgvcGVyZm9ybUFjdGlvblwoXHMqNVxzKixccyonKFteJ10rKSdccyosXHMqJyhbXiddKyknL2kpO2lmKHNtKXtjdXIuc21zPXNtWzJdO2NvbnN0IHA9c21bMl0uc3BsaXQoJzsnKTtpZighY3VyLmlkJiZwWzBdKWN1ci5pZD1wWzBdO2lmKHBbMV0mJiFjdXIucDIpY3VyLnAyPXBbMV07fX1jb25zdCB0MD10ZHNbMF0udGV4dENvbnRlbnQudHJpbSgpO2lmKHQwLmluY2x1ZGVzKCdDdXN0b21lcjonKSl7Y3VyLm5tPXQwLnJlcGxhY2UoJ0N1c3RvbWVyOicsJycpLnJlcGxhY2UoL1xzKy9nLCcgJykudHJpbSgpO2lmKHRkc1szXSYmdGRzWzNdLnF1ZXJ5U2VsZWN0b3IoJy5hbGVydC1kYW5nZXInKSljdXIuY3I9dHJ1ZTt9ZWxzZSBpZih0MC5pbmNsdWRlcygnSG9tZSA6Jykpe2N1ci5wMT10MC5yZXBsYWNlKCdIb21lIDonLCcnKS50cmltKCk7aWYodGRzWzJdJiZ0ZHNbMl0udGV4dENvbnRlbnQuaW5jbHVkZXMoJ0xhc3QgUGF5IERhdGU6JykmJnRkc1szXSl7Y29uc3QgZG09dGRzWzNdLnRleHRDb250ZW50LnRyaW0oKS5tYXRjaCgvXihcZHsxLDJ9XC9cZHsxLDJ9XC9cZHs0fSkvKTtjdXIubHBkPWRtP2RtWzFdOnRkc1szXS50ZXh0Q29udGVudC50cmltKCk7fX1lbHNlIGlmKHQwLmluY2x1ZGVzKCdXb3JrIDonKSl7Y3VyLnAzPXQwLnJlcGxhY2UoJ1dvcmsgOicsJycpLnRyaW0oKTtpZih0ZHNbMl0mJnRkc1syXS50ZXh0Q29udGVudC5pbmNsdWRlcygnTGFzdCBQYWlkIEFtdDonKSl7Y29uc3QgbTI9KHIudGV4dENvbnRlbnR8fCcnKS5tYXRjaCgvXCRccypcZFtcZCxdKig/OlwuXGR7Mn0pPy8pO2lmKG0yKWN1ci5scGE9bTJbMF0ucmVwbGFjZSgvXHMrL2csJycpO319ZWxzZSBpZighdDAuaW5jbHVkZXMoJ0FsdGVybmF0ZSBDb250YWN0JykmJnQwLmxlbmd0aD4wKXtpZih0MC5pbmNsdWRlcygnLCcpJiYhdDAuaW5jbHVkZXMoJygnKSYmIWN1ci5hYyljdXIuYWM9dDA7ZWxzZSBpZigodDAuaW5jbHVkZXMoJygnKXx8L1xkezN9Wy1cc10/XGR7M31bLVxzXT9cZHs0fS8udGVzdCh0MCkpJiYhY3VyLmFwKWN1ci5hcD10MDt9fX0pO2lmKGN1ciljdXN0cy5wdXNoKGN1cik7Y29uc3QgdmFsaWQ9Y3VzdHMuZmlsdGVyKGM9PmMuaWQmJmMubm0pO2xldCBjaD17fSxicD17fTt0cnl7Y2g9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnY2FsbEhpc3RvcnknKXx8J3t9Jyk7fWNhdGNoKGUpe310cnl7YnA9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYmFkUGhvbmVOdW1iZXJzJyl8fCd7fScpO31jYXRjaChlKXt9bGV0IHB0cD17fSxwdHBTdGF0cz17fTt0cnl7cHRwPUpTT04ucGFyc2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ3Byb21pc2VzVG9QYXknKXx8J3t9Jyk7fWNhdGNoKGUpe310cnl7cHRwU3RhdHM9SlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgncHRwSGlzdG9yeScpfHwne30nKTt9Y2F0Y2goZSl7fWxldCBsYXN0UHRwSGFzaD0nJyxsYXN0UHRwU3RhdHNIYXNoPScnLHB0cFN5bmNlZD1mYWxzZTtsZXQgZmx0PSdhbGwnLHNydD0nZGVmYXVsdCcscXJ5PScnLHNlbElkPW51bGwsdW5kbz1bXSxhdXRvTmV4dD10cnVlLGNhbGxTdGFydD1EYXRlLm5vdygpLHNlc3NDYWxscz0wLGxhc3RIYXNoPScnO2NvbnN0IHN0PWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3N0eWxlJyk7c3QuaWQ9J3dzcy1jay1zdHlsZSc7c3QudGV4dENvbnRlbnQ9JyMnK09JRCsne3Bvc2l0aW9uOmZpeGVkO2luc2V0OjA7YmFja2dyb3VuZDojMDkwZDE2O3otaW5kZXg6OTk5OTA7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtmb250LWZhbWlseTotYXBwbGUtc3lzdGVtLEJsaW5rTWFjU3lzdGVtRm9udCxJbnRlcixTZWdvZSBVSSxSb2JvdG8sc2Fucy1zZXJpZjtjb2xvcjojMGYxNzJhO2ZvbnQtdmFyaWFudC1udW1lcmljOnRhYnVsYXItbnVtc30jJytPSUQrJyAqe2JveC1zaXppbmc6Ym9yZGVyLWJveH0jY2stdG9we2hlaWdodDo0OHB4O2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDE4MGRlZywjMGYxNzJhIDAlLCMwYjExMjAgMTAwJSk7Y29sb3I6I2Y4ZmFmYztwYWRkaW5nOjAgMThweDtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2JvcmRlci1ib3R0b206MXB4IHNvbGlkICMxZTI5M2I7ZmxleC1zaHJpbms6MH0jY2stcHJvZy1iYXJ7aGVpZ2h0OjNweDtiYWNrZ3JvdW5kOiMxZTI5M2I7d2lkdGg6MTAwJTtmbGV4LXNocmluazowfSNjay1wcm9nLWZpbGx7aGVpZ2h0OjEwMCU7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoOTBkZWcsIzNiODJmNiwjMTBiOTgxKTt3aWR0aDowJTt0cmFuc2l0aW9uOndpZHRoIC4zcyBlYXNlfS5jay1icmFuZHtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo5cHg7Zm9udC13ZWlnaHQ6NzAwO2ZvbnQtc2l6ZToxMy41cHh9LmNrLWRvdHt3aWR0aDo4cHg7aGVpZ2h0OjhweDtib3JkZXItcmFkaXVzOjUwJTtiYWNrZ3JvdW5kOiMxMGI5ODE7Ym94LXNoYWRvdzowIDAgOHB4ICMxMGI5ODF9LmNrLXBpbGx7YmFja2dyb3VuZDpyZ2JhKDMwLDQxLDU5LC44NSk7Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1O3BhZGRpbmc6M3B4IDEwcHg7Ym9yZGVyLXJhZGl1czo5OXB4O2ZvbnQtc2l6ZToxMS41cHg7Zm9udC13ZWlnaHQ6NjAwO2Rpc3BsYXk6aW5saW5lLWZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDo1cHg7Y29sb3I6I2UyZThmMH0jY2stbWFpbntmbGV4OjE7ZGlzcGxheTpmbGV4O292ZXJmbG93OmhpZGRlbjtiYWNrZ3JvdW5kOiNmOGZhZmN9I2NrLXJhaWx7d2lkdGg6MjY1cHg7YmFja2dyb3VuZDojZmZmZmZmO2JvcmRlci1yaWdodDoxcHggc29saWQgI2UyZThmMDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2ZsZXgtc2hyaW5rOjB9I2NrLXJhaWwtdG9we3BhZGRpbmc6MTBweDtib3JkZXItYm90dG9tOjFweCBzb2xpZCAjZTJlOGYwO2JhY2tncm91bmQ6I2ZjZmNmZH0jY2stcXt3aWR0aDoxMDAlO3BhZGRpbmc6NnB4IDEwcHg7Ym9yZGVyOjFweCBzb2xpZCAjY2JkNWUxO2JvcmRlci1yYWRpdXM6N3B4O2ZvbnQtc2l6ZToxMnB4O21hcmdpbi1ib3R0b206N3B4O2JhY2tncm91bmQ6I2ZmZn0jY2stcTpmb2N1c3tvdXRsaW5lOm5vbmU7Ym9yZGVyLWNvbG9yOiMzYjgyZjY7Ym94LXNoYWRvdzowIDAgMCAzcHggcmdiYSg1OSwxMzAsMjQ2LC4xNSl9I2NrLWZsdHN7ZGlzcGxheTpmbGV4O2dhcDozcHg7YmFja2dyb3VuZDojZjFmNWY5O3BhZGRpbmc6M3B4O2JvcmRlci1yYWRpdXM6N3B4fSNjay1mbHRzIGJ1dHRvbntmbGV4OjE7cGFkZGluZzo0cHggM3B4O2ZvbnQtc2l6ZToxMXB4O2ZvbnQtd2VpZ2h0OjYwMDtib3JkZXI6bm9uZTtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O2NvbG9yOiM2NDc0OGI7Ym9yZGVyLXJhZGl1czo1cHg7Y3Vyc29yOnBvaW50ZXJ9I2NrLWZsdHMgYnV0dG9uLmFjdHtiYWNrZ3JvdW5kOiNmZmZmZmY7Y29sb3I6IzBmMTcyYTtib3gtc2hhZG93OjAgMXB4IDJweCByZ2JhKDAsMCwwLC4wOCl9I2NrLXNydHt3aWR0aDoxMDAlO21hcmdpbi10b3A6N3B4O3BhZGRpbmc6NXB4IDhweDtib3JkZXI6MXB4IHNvbGlkICNlMmU4ZjA7Ym9yZGVyLXJhZGl1czo2cHg7Zm9udC1zaXplOjExLjVweDtjb2xvcjojMzM0MTU1O2JhY2tncm91bmQ6I2ZmZjtjdXJzb3I6cG9pbnRlcn0jY2stbGlzdHtmbGV4OjE7b3ZlcmZsb3cteTphdXRvO3BhZGRpbmc6NnB4fS5jay1pdGVte3BhZGRpbmc6OXB4IDEwcHg7bWFyZ2luLWJvdHRvbTozcHg7Ym9yZGVyLXJhZGl1czo3cHg7Y3Vyc29yOnBvaW50ZXI7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjtib3JkZXI6MXB4IHNvbGlkIHRyYW5zcGFyZW50O3RyYW5zaXRpb246YWxsIC4xMnN9LmNrLWl0ZW06aG92ZXJ7YmFja2dyb3VuZDojZjhmYWZjO2JvcmRlci1jb2xvcjojZTJlOGYwfS5jay1pdGVtLnNlbHtiYWNrZ3JvdW5kOiNlZmY2ZmY7Ym9yZGVyLWNvbG9yOiNiZmRiZmV9LmNrLWl0ZW0uZG9uZXtvcGFjaXR5Oi41fSNjay1kZWNre3dpZHRoOjM0MHB4O2JhY2tncm91bmQ6I2Y4ZmFmYztib3JkZXItcmlnaHQ6MXB4IHNvbGlkICNlMmU4ZjA7cGFkZGluZzoxMnB4O292ZXJmbG93LXk6YXV0bztkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2dhcDoxMHB4O2ZsZXgtc2hyaW5rOjB9LmNrLWhlcm97YmFja2dyb3VuZDojZmZmZmZmO2JvcmRlcjoxcHggc29saWQgI2UyZThmMDtib3JkZXItcmFkaXVzOjEwcHg7cGFkZGluZzoxM3B4O2JveC1zaGFkb3c6MCAxcHggMnB4IHJnYmEoMTUsMjMsNDIsLjAzKX0uY2stYmFsLXJvd3tkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjFmciAxZnI7Z2FwOjhweDttYXJnaW4tdG9wOjEwcHh9LmNrLXN0YXR7YmFja2dyb3VuZDojZjhmYWZjO2JvcmRlcjoxcHggc29saWQgI2UyZThmMDtib3JkZXItcmFkaXVzOjhweDtwYWRkaW5nOjhweCAxMHB4fS5jay1waHtiYWNrZ3JvdW5kOiNmZmZmZmY7Ym9yZGVyOjFweCBzb2xpZCAjZTJlOGYwO2JvcmRlci1yYWRpdXM6OHB4O3BhZGRpbmc6OHB4IDExcHg7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcn0uY2stcGg6aG92ZXJ7Ym9yZGVyLWNvbG9yOiM5M2M1ZmR9LmNrLXBoLmJhZHtiYWNrZ3JvdW5kOiNmZWYyZjI7Ym9yZGVyLWNvbG9yOiNmZWNhY2F9LmNrLW51bXtmb250LXNpemU6MTQuNXB4O2ZvbnQtd2VpZ2h0OjcwMDtjdXJzb3I6cG9pbnRlcjtjb2xvcjojMGYxNzJhfS5jay1udW06aG92ZXJ7Y29sb3I6IzI1NjNlYn0uY2stcGguYmFkIC5jay1udW17dGV4dC1kZWNvcmF0aW9uOmxpbmUtdGhyb3VnaDtjb2xvcjojZGMyNjI2fS5jay1hY3R7cGFkZGluZzo5cHggMTJweDtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjdweDtmb250LXNpemU6MTIuNXB4O2ZvbnQtd2VpZ2h0OjYwMDtjb2xvcjojZmZmO2N1cnNvcjpwb2ludGVyO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtnYXA6NXB4fS5jay1hY3Q6aG92ZXJ7ZmlsdGVyOmJyaWdodG5lc3MoMS4wNil9I2NrLXN0YWdle2ZsZXg6MTtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2JhY2tncm91bmQ6I2ZmZmZmZttaW4td2lkdGg6MH0jY2stc3RhZ2UtaGRye2hlaWdodDozOHB4O3BhZGRpbmc6MCAxNHB4O2JhY2tncm91bmQ6I2ZmZmZmZjtib3JkZXItYm90dG9tOjFweCBzb2xpZCAjZTJlOGYwO2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjthbGlnbi1pdGVtczpjZW50ZXI7Zm9udC1zaXplOjEycHg7Zm9udC13ZWlnaHQ6NzAwO2NvbG9yOiMzMzQxNTV9I2NrLXN0YWdlIGlmcmFtZXtmbGV4OjE7d2lkdGg6MTAwJTtib3JkZXI6bm9uZTtiYWNrZ3JvdW5kOiNmOGZhZmN9Jztkb2N1bWVudC5oZWFkLmFwcGVuZENoaWxkKHN0KTtjb25zdCB3cmFwPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO3dyYXAuaWQ9T0lEO3dyYXAuaW5uZXJIVE1MPSc8ZGl2IGlkPWNrLXRvcD48ZGl2IGNsYXNzPWNrLWJyYW5kPjxzcGFuIGNsYXNzPWNrLWRvdD48L3NwYW4+PHNwYW4+V1NTIENPQ0tQSVQgdjIuNyAoUFRQIFBSTyk8L3NwYW4+PHNwYW4gY2xhc3M9Y2stcGlsbCBpZD1jay1wcm9nLXR4dD5Eb25lOiAwIC8gMDwvc3Bhbj48c3BhbiBjbGFzcz1jay1waWxsIHN0eWxlPWNvbG9yOiMzNGQzOTk7Ym9yZGVyLWNvbG9yOnJnYmEoNTIsMjExLDE1MywuMykgaWQ9Y2stcmVtLWJhbD5RdWV1ZTogJDAuMDA8L3NwYW4+PHNwYW4gY2xhc3M9Y2stcGlsbCBzdHlsZT1jb2xvcjojNjBhNWZhO2JvcmRlci1jb2xvcjpyZ2JhKDk2LDE2NSwyNTAsLjMpIGlkPWNrLXRpbWVyPjAwOjAwPC9zcGFuPjxzcGFuIGNsYXNzPWNrLXBpbGwgc3R5bGU9Y29sb3I6I2ZiYmYyNDtib3JkZXItY29sb3I6cmdiYSgyNTEsMTkxLDM2LC4zKSBpZD1jay12ZWw+U2Vzc2lvbjogMDwvc3Bhbj48c3BhbiBjbGFzcz1jay1waWxsIGlkPWNrLXB0cC1waWxsIHN0eWxlPWN1cnNvcjpwb2ludGVyO2NvbG9yOiNhNWI0ZmM7Ym9yZGVyLWNvbG9yOnJnYmEoMTY1LDE4MCwyNTIsLjMpPlBUUDogMDwvc3Bhbj48L2Rpdj48ZGl2IHN0eWxlPWRpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjhweD48bGFiZWwgc3R5bGU9ImZvbnQtc2l6ZToxMS41cHg7Zm9udC13ZWlnaHQ6NTAwO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjVweDtjdXJzb3I6cG9pbnRlcjtiYWNrZ3JvdW5kOiMxZTI5M2I7cGFkZGluZzo0cHggMTBweDtib3JkZXItcmFkaXVzOjZweDtib3JkZXI6MXB4IHNvbGlkICMzMzQxNTU7Y29sb3I6I2UyZThmMCI+PGlucHV0IHR5cGU9Y2hlY2tib3ggaWQ9Y2stYXV0byBjaGVja2VkIHN0eWxlPWFjY2VudC1jb2xvcjojMTBiOTgxO2N1cnNvcjpwb2ludGVyPiBBdXRvLU5leHQgb24gU2F2ZTwvbGFiZWw+PGJ1dHRvbiBjbGFzcz1jay1hY3Qgc3R5bGU9YmFja2dyb3VuZDojMzM0MTU1O3BhZGRpbmc6NXB4IDExcHg7Zm9udC1zaXplOjExLjVweCBpZD1jay1taW4+TWluaW1pemU8L2J1dHRvbj48YnV0dG9uIGNsYXNzPWNrLWFjdCBzdHlsZT1iYWNrZ3JvdW5kOiNlMTFkNDg7cGFkZGluZzo1cHggMTBweDtmb250LXNpemU6MTEuNXB4IGlkPWNrLWNscz5DbG9zZTwvYnV0dG9uPjwvZGl2PjwvZGl2PjxkaXYgaWQ9Y2stcHJvZy1iYXI+PGRpdiBpZD1jay1wcm9nLWZpbGw+PC9kaXY+PC9kaXY+PGRpdiBpZD1jay1tYWluPjxkaXYgaWQ9Y2stcmFpbD48ZGl2IGlkPWNrLXJhaWwtdG9wPjxpbnB1dCBpZD1jay1xIHBsYWNlaG9sZGVyPSJTZWFyY2ggbmFtZSwgdW5pdCwgY29udHJhY3QsIHBob25lLi4uIj48ZGl2IGlkPWNrLWZsdHM+PGJ1dHRvbiBjbGFzcz1hY3QgZGF0YS1mPWFsbD5RdWV1ZTwvYnV0dG9uPjxidXR0b24gZGF0YS1mPWNyaXQ+Q3JpdGljYWw8L2J1dHRvbj48YnV0dG9uIGRhdGEtZj0zMHA+MzBkKzwvYnV0dG9uPjxidXR0b24gZGF0YS1mPWhpPiQ1MDArPC9idXR0b24+PGJ1dHRvbiBkYXRhLWY9cHRwPlBUUDwvYnV0dG9uPjxidXR0b24gZGF0YS1mPWRvbmU+RG9uZTwvYnV0dG9uPjwvZGl2PjxzZWxlY3QgaWQ9Y2stc3J0PjxvcHRpb24gdmFsdWU9ZGVmYXVsdD5Tb3J0OiBXb3Jrc2hlZXQgT3JkZXI8L29wdGlvbj48b3B0aW9uIHZhbHVlPWRsX2hpPkRheXMgTGF0ZTogSGlnaCB0byBMb3c8L29wdGlvbj48b3B0aW9uIHZhbHVlPWJhbF9oaT5CYWxhbmNlOiBIaWdoIHRvIExvdzwvb3B0aW9uPjxvcHRpb24gdmFsdWU9ZGxfbG8+RGF5cyBMYXRlOiBMb3cgdG8gSGlnaDwvb3B0aW9uPjwvc2VsZWN0PjwvZGl2PjxkaXYgaWQ9Y2stbGlzdD48L2Rpdj48L2Rpdj48ZGl2IGlkPWNrLWRlY2s+PC9kaXY+PGRpdiBpZD1jay1zdGFnZT48ZGl2IGlkPWNrLXN0YWdlLWhkcj48c3BhbiBpZD1jay1zdD5DT05UUkFDVCBOT1RFUyAmIERJU1BPU0lUSU9OPC9zcGFuPjxkaXYgc3R5bGU9ZGlzcGxheTpmbGV4O2dhcDo4cHg7YWxpZ24taXRlbXM6Y2VudGVyPjxzcGFuIHN0eWxlPSJmb250LXNpemU6MTFweDtmb250LXdlaWdodDo1MDA7Y29sb3I6IzY0NzQ4YjtiYWNrZ3JvdW5kOiNmMWY1Zjk7cGFkZGluZzoycHggOHB4O2JvcmRlci1yYWRpdXM6NHB4Ij5BbHQrTiBOZXh0IHwgQWx0K1AgUHJldiB8IEFsdCtDIENvbnRyYWN0IHwgQWx0K1MgU01TPC9zcGFuPjxidXR0b24gaWQ9Y2stcmVmIHN0eWxlPSJwYWRkaW5nOjNweCA5cHg7Ym9yZGVyOjFweCBzb2xpZCAjY2JkNWUxO2JhY2tncm91bmQ6I2ZmZjtib3JkZXItcmFkaXVzOjVweDtjdXJzb3I6cG9pbnRlcjtmb250LXNpemU6MTFweDtmb250LXdlaWdodDo2MDA7Y29sb3I6IzMzNDE1NSI+UmVsb2FkIE5vdGVzPC9idXR0b24+PC9kaXY+PC9kaXY+PGlmcmFtZSBpZD1jay1pZnI+PC9pZnJhbWU+PC9kaXY+PC9kaXY+Jztkb2N1bWVudC5ib2R5LmFwcGVuZENoaWxkKHdyYXApO2Z1bmN0aW9uIHN5bmNGYihmKXtmZXRjaChGQisnL2NhbGxIaXN0b3J5Lmpzb24/Xz0nK0RhdGUubm93KCkpLnRoZW4ocj0+ci5qc29uKCkpLnRoZW4oZD0+e2NvbnN0IG49ZHx8e30saD1KU09OLnN0cmluZ2lmeShuKTtpZihmfHxoIT09bGFzdEhhc2gpe2xhc3RIYXNoPWg7Y2g9bjt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2NhbGxIaXN0b3J5JyxoKTt9Y2F0Y2goZSl7fWlmKCFkb2N1bWVudC5hY3RpdmVFbGVtZW50fHxkb2N1bWVudC5hY3RpdmVFbGVtZW50LnRhZ05hbWUhPT0nSUZSQU1FJylyZW5kZXIoZmFsc2UpO319KS5jYXRjaCgoKT0+e30pO2ZldGNoKEZCKycvYmFkUGhvbmVOdW1iZXJzLmpzb24/Xz0nK0RhdGUubm93KCkpLnRoZW4ocj0+ci5qc29uKCkpLnRoZW4oZD0+e2lmKGQpe2NvbnN0IGg9SlNPTi5zdHJpbmdpZnkoZCk7bGV0IGxzPScnO3RyeXtscz1sb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYmFkUGhvbmVOdW1iZXJzJyk7fWNhdGNoKGUpe31pZihoIT09bHMpe2JwPWQ7dHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdiYWRQaG9uZU51bWJlcnMnLGgpO31jYXRjaChlKXt9aWYoIWRvY3VtZW50LmFjdGl2ZUVsZW1lbnR8fGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQudGFnTmFtZSE9PSdJRlJBTUUnKXJlbmRlcihmYWxzZSk7fX19KS5jYXRjaCgoKT0+e30pO2ZldGNoKEZCKycvcHRwSGlzdG9yeS5qc29uP189JytEYXRlLm5vdygpKS50aGVuKHI9PnIuanNvbigpKS50aGVuKGQ9Pntjb25zdCBuPWR8fHt9LGg9SlNPTi5zdHJpbmdpZnkobik7aWYoZnx8aCE9PWxhc3RQdHBTdGF0c0hhc2gpe2xhc3RQdHBTdGF0c0hhc2g9aDtwdHBTdGF0cz1uO3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgncHRwSGlzdG9yeScsaCk7fWNhdGNoKGUpe31pZighZG9jdW1lbnQuYWN0aXZlRWxlbWVudHx8ZG9jdW1lbnQuYWN0aXZlRWxlbWVudC50YWdOYW1lIT09J0lGUkFNRScpcmVuZGVyKGZhbHNlKTt9fSkuY2F0Y2goKCk9Pnt9KTtmZXRjaChGQisnL3Byb21pc2VzVG9QYXkuanNvbj9fPScrRGF0ZS5ub3coKSkudGhlbihyPT5yLmpzb24oKSkudGhlbihkPT57Y29uc3Qgbj1kfHx7fSxoPUpTT04uc3RyaW5naWZ5KG4pO2NvbnN0IGZpcnN0PSFwdHBTeW5jZWQ7cHRwU3luY2VkPXRydWU7aWYoZmlyc3R8fGZ8fGghPT1sYXN0UHRwSGFzaCl7bGFzdFB0cEhhc2g9aDtwdHA9bjt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ3Byb21pc2VzVG9QYXknLGgpO31jYXRjaChlKXt9aWYoZmlyc3Qpd2luZG93Ll9ja1JlY29uY2lsZVB0cCgpO2lmKCFkb2N1bWVudC5hY3RpdmVFbGVtZW50fHxkb2N1bWVudC5hY3RpdmVFbGVtZW50LnRhZ05hbWUhPT0nSUZSQU1FJylyZW5kZXIoZmFsc2UpO319KS5jYXRjaCgoKT0+e30pO31mdW5jdGlvbiBzYXZlKGlkLGJrKXt0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2NhbGxIaXN0b3J5JyxKU09OLnN0cmluZ2lmeShjaCkpO31jYXRjaChlKXt9dHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdiYWRQaG9uZU51bWJlcnMnLEpTT04uc3RyaW5naWZ5KGJwKSk7fWNhdGNoKGUpe31sYXN0SGFzaD1KU09OLnN0cmluZ2lmeShjaCk7aWYoaWQpZmV0Y2goRkIrJy9jYWxsSGlzdG9yeS8nK2lkKycuanNvbicse21ldGhvZDonUFVUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkoY2hbaWRdfHxudWxsKX0pLmNhdGNoKCgpPT57fSk7aWYoYmspZmV0Y2goRkIrJy9iYWRQaG9uZU51bWJlcnMvJytiaysnLmpzb24nLHttZXRob2Q6J1BVVCcsaGVhZGVyczp7J0NvbnRlbnQtVHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSxib2R5OkpTT04uc3RyaW5naWZ5KGJwW2JrXXx8bnVsbCl9KS5jYXRjaCgoKT0+e30pO31mdW5jdGlvbiBfY2tUb2RheSgpe2NvbnN0IGQ9bmV3IERhdGUoKTtyZXR1cm4gZC5nZXRGdWxsWWVhcigpKyctJytTdHJpbmcoZC5nZXRNb250aCgpKzEpLnBhZFN0YXJ0KDIsJzAnKSsnLScrU3RyaW5nKGQuZ2V0RGF0ZSgpKS5wYWRTdGFydCgyLCcwJyk7fWZ1bmN0aW9uIF9ja1B0cFN0YXQocCl7aWYoIXB8fCFwLnByb21pc2VEYXRlKXJldHVybicnO2NvbnN0IHRkPV9ja1RvZGF5KCk7aWYodGQ+cC5wcm9taXNlRGF0ZSlyZXR1cm4nb3ZlcmR1ZSc7aWYodGQ9PT1wLnByb21pc2VEYXRlKXJldHVybidkdWUnO3JldHVybid1cGNvbWluZyc7fWZ1bmN0aW9uIF9ja0ZtdEQoaXNvKXtpZighaXNvKXJldHVybicnO2NvbnN0IGE9aXNvLnNwbGl0KCctJyk7cmV0dXJuIGEubGVuZ3RoPT09Mz9wYXJzZUludChhWzFdLDEwKSsnLycrcGFyc2VJbnQoYVsyXSwxMCkrJy8nK2FbMF06aXNvO313aW5kb3cuX2NrU2F2ZVB0cD1pZD0+e3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgncHJvbWlzZXNUb1BheScsSlNPTi5zdHJpbmdpZnkocHRwKSk7fWNhdGNoKGUpe31sYXN0UHRwSGFzaD1KU09OLnN0cmluZ2lmeShwdHApO2ZldGNoKEZCKycvcHJvbWlzZXNUb1BheS8nK2lkKycuanNvbicse21ldGhvZDonUFVUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkocHRwW2lkXXx8bnVsbCl9KS5jYXRjaCgoKT0+e30pO307d2luZG93Ll9ja1NldFB0cD0oaWQsaXNvKT0+e2NvbnN0IGN1PXZhbGlkLmZpbmQoeD0+eC5pZD09PWlkKTtpZighaWR8fCFpc28pcmV0dXJuO3B0cFtpZF09e2NvbnRyYWN0SWQ6aWQsbmFtZTpjdT9jdS5ubTonJyx1bml0OmN1P2N1LnJtOicnLHByb21pc2VEYXRlOmlzbyxiYWxhbmNlQXRQcm9taXNlOmN1P2N1LnRvdDonJyxjcmVhdGVkQXQ6bmV3IERhdGUoKS50b0lTT1N0cmluZygpLHN0YXR1czonYWN0aXZlJ307d2luZG93Ll9ja1NhdmVQdHAoaWQpO3JlbmRlcihmYWxzZSk7fTtjb25zdCBfY2tCYWw9cz0+cGFyc2VGbG9hdCgoc3x8JzAnKS5yZXBsYWNlKC9bJCxdL2csJycpKXx8MDt3aW5kb3cuX2NrU2F2ZVN0YXRzPWlkPT57dHJ5e2xvY2FsU3RvcmFnZS5zZXRJdGVtKCdwdHBIaXN0b3J5JyxKU09OLnN0cmluZ2lmeShwdHBTdGF0cykpO31jYXRjaChlKXt9bGFzdFB0cFN0YXRzSGFzaD1KU09OLnN0cmluZ2lmeShwdHBTdGF0cyk7ZmV0Y2goRkIrJy9wdHBIaXN0b3J5LycraWQrJy5qc29uJyx7bWV0aG9kOidQVVQnLGhlYWRlcnM6eydDb250ZW50LVR5cGUnOidhcHBsaWNhdGlvbi9qc29uJ30sYm9keTpKU09OLnN0cmluZ2lmeShwdHBTdGF0c1tpZF18fG51bGwpfSkuY2F0Y2goKCk9Pnt9KTt9O3dpbmRvdy5fY2tCdW1wU3RhdD0oaWQsayk9PntpZighaWQpcmV0dXJuO2NvbnN0IHM9cHRwU3RhdHNbaWRdfHx7a2VwdDowLGJyb2tlbjowfTtzW2tdPShzW2tdfHwwKSsxO3B0cFN0YXRzW2lkXT1zO3dpbmRvdy5fY2tTYXZlU3RhdHMoaWQpO307d2luZG93Ll9ja1JlY29uY2lsZVB0cD0oKT0+e2lmKCFwdHBTeW5jZWR8fCF2YWxpZC5sZW5ndGgpcmV0dXJuO2NvbnN0IGFjdGl2ZUlkcz1uZXcgU2V0KHZhbGlkLm1hcCh4PT54LmlkKSk7bGV0IGNoYW5nZWQ9ZmFsc2U7T2JqZWN0LmtleXMocHRwKS5mb3JFYWNoKHBpZD0+e2NvbnN0IHA9cHRwW3BpZF07aWYoIXApcmV0dXJuO2lmKCFhY3RpdmVJZHMuaGFzKHBpZCkpe3dpbmRvdy5fY2tCdW1wU3RhdChwaWQsJ2tlcHQnKTtkZWxldGUgcHRwW3BpZF07d2luZG93Ll9ja1NhdmVQdHAocGlkKTtjaGFuZ2VkPXRydWU7fX0pO2lmKGNoYW5nZWQpcmVuZGVyKGZhbHNlKTt9O3dpbmRvdy5fY2tDbHJQdHA9KGlkLG1hcmtCcm9rZW4pPT57aWYoIWlkKXJldHVybjtjb25zdCBwPXB0cFtpZF07aWYocCYmbWFya0Jyb2tlbiYmX2NrUHRwU3RhdChwKT09PSdvdmVyZHVlJyYmIXAuYnJva2VuQ291bnRlZCl7d2luZG93Ll9ja0J1bXBTdGF0KGlkLCdicm9rZW4nKTt9ZGVsZXRlIHB0cFtpZF07d2luZG93Ll9ja1NhdmVQdHAoaWQpO3JlbmRlcihmYWxzZSk7fTtzZXRJbnRlcnZhbCgoKT0+e2NvbnN0IHM9TWF0aC5mbG9vcigoRGF0ZS5ub3coKS1jYWxsU3RhcnQpLzEwMDApLGVsPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay10aW1lcicpO2lmKGVsKWVsLnRleHRDb250ZW50PVN0cmluZyhNYXRoLmZsb29yKHMvNjApKS5wYWRTdGFydCgyLCcwJykrJzonK1N0cmluZyhzJTYwKS5wYWRTdGFydCgyLCcwJyk7fSwxMDAwKTt3aW5kb3cuX2NrU2VsPWlkPT57c2VsSWQ9aWQ7Y2FsbFN0YXJ0PURhdGUubm93KCk7cmVuZGVyKHRydWUpO307d2luZG93Ll9ja0NwPShlbCxudW0pPT57Y29uc3QgY2w9bnVtLnJlcGxhY2UoL1teXGRdL2csJycpO2lmKG5hdmlnYXRvci5jbGlwYm9hcmQpbmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQoY2wubGVuZ3RoPT09MTA/Y2w6bnVtKS5jYXRjaCgoKT0+e30pO2NvbnN0IG89ZWwudGV4dENvbnRlbnQ7ZWwudGV4dENvbnRlbnQ9J0NvcGllZCEnO2VsLnN0eWxlLmNvbG9yPScjMTBiOTgxJztzZXRUaW1lb3V0KCgpPT57ZWwudGV4dENvbnRlbnQ9bztlbC5zdHlsZS5jb2xvcj0nJzt9LDgwMCk7fTt3aW5kb3cuX2NrQmFkPShpZCxudW0sdCk9Pntjb25zdCBrPWlkKydfJyt0LGNiPWJwW2tdO2JwW2tdPWNiJiZjYi5zdGF0dXMhPT0nZ29vZCc/e2NvbnRyYWN0SWQ6aWQscGhvbmVOdW1iZXI6bnVtLHBob25lVHlwZTp0LHN0YXR1czonZ29vZCcsdGltZXN0YW1wOkRhdGUubm93KCl9Ontjb250cmFjdElkOmlkLHBob25lTnVtYmVyOm51bSxwaG9uZVR5cGU6dCxzdGF0dXM6J2JhZCcsdGltZXN0YW1wOkRhdGUubm93KCl9O3NhdmUobnVsbCxrKTtyZW5kZXIoZmFsc2UpO307d2luZG93Ll9ja05leHQ9aWQ9PntpZighaWQpcmV0dXJuO2lmKCFjaFtpZF0pY2hbaWRdPVtdO2NoW2lkXS5wdXNoKHt0aW1lc3RhbXA6bmV3IERhdGUoKS50b0lTT1N0cmluZygpLG5vdGU6J05leHQnLGhpZGVEdXJhdGlvbjoyNH0pO3VuZG8ucHVzaChpZCk7c2Vzc0NhbGxzKys7c2F2ZShpZCxudWxsKTtzZWxJZD1udWxsO2NhbGxTdGFydD1EYXRlLm5vdygpO3JlbmRlcih0cnVlKTt9O3dpbmRvdy5fY2tQcmV2PSgpPT57bGV0IGlkPW51bGw7d2hpbGUodW5kby5sZW5ndGgmJiFpZCl7Y29uc3QgYz11bmRvLnBvcCgpO2lmKGNoW2NdJiZjaFtjXS5sZW5ndGgpaWQ9Yzt9aWYoIWlkKXtsZXQgbXg9MDtPYmplY3Qua2V5cyhjaCkuZm9yRWFjaChrPT57Y29uc3QgYT1jaFtrXTtpZihhJiZhLmxlbmd0aCl7Y29uc3QgdD1uZXcgRGF0ZShhW2EubGVuZ3RoLTFdLnRpbWVzdGFtcCkuZ2V0VGltZSgpO2lmKHQ+bXgpe214PXQ7aWQ9azt9fX0pO31pZighaWQpcmV0dXJuO2NoW2lkXS5wb3AoKTtpZighY2hbaWRdLmxlbmd0aClkZWxldGUgY2hbaWRdO2lmKHNlc3NDYWxscz4wKXNlc3NDYWxscy0tO3NhdmUoaWQsbnVsbCk7c2VsSWQ9aWQ7Y2FsbFN0YXJ0PURhdGUubm93KCk7cmVuZGVyKHRydWUpO307d2luZG93Ll9ja0N0cj1pZD0+e3dyYXAuc3R5bGUuZGlzcGxheT0nbm9uZSc7Y29uc3QgbT1BcnJheS5mcm9tKGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2FbZGF0YS1iaW5kKj0icGVyZm9ybUFjdGlvbigyIl0nKSkuZmluZChhPT4oYS5nZXRBdHRyaWJ1dGUoJ2RhdGEtYmluZCcpfHwnJykuaW5jbHVkZXMoaWQpKTtpZihtKW0uY2xpY2soKTtlbHNlIGlmKHdpbmRvdy5vcGVuQ29udHJhY3RzVmlldyYmd2luZG93Lm9wZW5Db250cmFjdHNWaWV3LnBpbkNvbnRyYWN0QnlJRCl3aW5kb3cub3BlbkNvbnRyYWN0c1ZpZXcucGluQ29udHJhY3RCeUlEKGlkLGZhbHNlLGZhbHNlKTtlbHNlIHdpbmRvdy5vcGVuKCcvQWZmaWxpYXRlLycrQUZGKycvQ29udHJhY3QvT3ZlcnZpZXcvJytpZCwnX2JsYW5rJyk7fTt3aW5kb3cuX2NrU21zPWlkPT57Y29uc3QgYz12YWxpZC5maW5kKHg9PnguaWQ9PT1pZCk7d3JhcC5zdHlsZS5kaXNwbGF5PSdub25lJztjb25zdCBzPUFycmF5LmZyb20oZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYVtpZCo9Il9zbXNCdWJibGUiXScpKS5maW5kKGE9PihhLmdldEF0dHJpYnV0ZSgnZGF0YS1iaW5kJyl8fCcnKS5pbmNsdWRlcyhpZCkpO2lmKHMpcy5jbGljaygpO2Vsc2UgaWYodHlwZW9mIHdpbmRvdy5wZXJmb3JtQWN0aW9uPT09J2Z1bmN0aW9uJyYmYyYmYy5zbXMpd2luZG93LnBlcmZvcm1BY3Rpb24oNSwnL3Ntcy9TbXNWaWV3JyxjLnNtcyk7fTtmdW5jdGlvbiB3aXJlTm90ZXMoaWZyLGlkKXt0cnl7Y29uc3QgZG9jPWlmci5jb250ZW50RG9jdW1lbnQ7aWYoIWRvY3x8ZG9jLmdldEVsZW1lbnRCeUlkKCdjay1kaXNwJykpcmV0dXJuO2NvbnN0IHRhPWRvYy5xdWVyeVNlbGVjdG9yKCd0ZXh0YXJlYVtuYW1lPSJOb3RlVGV4dCJdJyk7aWYoIXRhKXJldHVybjtjb25zdCBmb3JtPXRhLmNsb3Nlc3QoJ2Zvcm0nKXx8dGEucGFyZW50RWxlbWVudDtjb25zdCBpYz1kb2MuY3JlYXRlRWxlbWVudCgnc3R5bGUnKTtpYy50ZXh0Q29udGVudD0nYm9keXtmb250LWZhbWlseTotYXBwbGUtc3lzdGVtLEJsaW5rTWFjU3lzdGVtRm9udCxJbnRlcixTZWdvZSBVSSxSb2JvdG8sc2Fucy1zZXJpZiFpbXBvcnRhbnQ7YmFja2dyb3VuZDojZjhmYWZjIWltcG9ydGFudDttYXJnaW46MCFpbXBvcnRhbnQ7cGFkZGluZzo4cHggMTJweCFpbXBvcnRhbnQ7Y29sb3I6IzBmMTcyYSFpbXBvcnRhbnQ7b3ZlcmZsb3cteDpoaWRkZW4haW1wb3J0YW50fWgxLGgyLGgzLC5wYWdlLWhlYWRlciwuYWxlcnQtaW5mb3tkaXNwbGF5Om5vbmUhaW1wb3J0YW50fS5jb250YWluZXIsLmNvbnRhaW5lci1mbHVpZHt3aWR0aDoxMDAlIWltcG9ydGFudDttYXgtd2lkdGg6MTAwJSFpbXBvcnRhbnQ7cGFkZGluZzowIWltcG9ydGFudDttYXJnaW46MCFpbXBvcnRhbnR9I2NrLWxlZnQtYm94IGZvcm0sI2NrLWxlZnQtYm94IGRpdjpub3QoI2NrLWRpc3ApOm5vdCgjY2stZGlzcCAqKTpub3QoI2NrLWZvb3Qtcm93KXt3aWR0aDoxMDAlIWltcG9ydGFudDttYXgtd2lkdGg6MTAwJSFpbXBvcnRhbnQ7ZmxleDpub25lIWltcG9ydGFudDtwYWRkaW5nLWxlZnQ6MCFpbXBvcnRhbnQ7cGFkZGluZy1yaWdodDowIWltcG9ydGFudDttYXJnaW4tbGVmdDowIWltcG9ydGFudDttYXJnaW4tcmlnaHQ6MCFpbXBvcnRhbnQ7ZmxvYXQ6bm9uZSFpbXBvcnRhbnR9bGFiZWxbZm9yPSJOb3RlVGV4dCJdLC5jb250cm9sLWxhYmVse2ZvbnQtc2l6ZToxMS41cHghaW1wb3J0YW50O2ZvbnQtd2VpZ2h0OjcwMCFpbXBvcnRhbnQ7Y29sb3I6IzMzNDE1NSFpbXBvcnRhbnQ7bWFyZ2luLWJvdHRvbTo0cHghaW1wb3J0YW50O2Rpc3BsYXk6YmxvY2shaW1wb3J0YW50fXRleHRhcmVhW25hbWU9Ik5vdGVUZXh0Il17aGVpZ2h0OjYwcHghaW1wb3J0YW50O21pbi1oZWlnaHQ6NjBweCFpbXBvcnRhbnQ7d2lkdGg6MTAwJSFpbXBvcnRhbnQ7bWF4LXdpZHRoOjEwMCUhaW1wb3J0YW50O2JveC1zaXppbmc6Ym9yZGVyLWJveCFpbXBvcnRhbnQ7Zm9udC1zaXplOjEyLjVweCFpbXBvcnRhbnQ7bGluZS1oZWlnaHQ6MS40IWltcG9ydGFudDtwYWRkaW5nOjhweCAxMHB4IWltcG9ydGFudDtib3JkZXI6MXB4IHNvbGlkICNjYmQ1ZTEhaW1wb3J0YW50O2JvcmRlci1yYWRpdXM6N3B4IWltcG9ydGFudDtiYWNrZ3JvdW5kOiNmZmYhaW1wb3J0YW50O2NvbG9yOiMwZjE3MmEhaW1wb3J0YW50O3Jlc2l6ZTp2ZXJ0aWNhbCFpbXBvcnRhbnR9dGV4dGFyZWFbbmFtZT0iTm90ZVRleHQiXTpmb2N1c3tvdXRsaW5lOm5vbmUhaW1wb3J0YW50O2JvcmRlci1jb2xvcjojM2I4MmY2IWltcG9ydGFudDtib3gtc2hhZG93OjAgMCAwIDNweCByZ2JhKDU5LDEzMCwyNDYsLjE1KSFpbXBvcnRhbnR9LmNrLXFidG57Zm9udC1zaXplOjExcHghaW1wb3J0YW50O2ZvbnQtd2VpZ2h0OjUwMCFpbXBvcnRhbnQ7cGFkZGluZzo0cHggN3B4IWltcG9ydGFudDtib3JkZXI6MXB4IHNvbGlkICNlMmU4ZjAhaW1wb3J0YW50O2JvcmRlci1yYWRpdXM6NXB4IWltcG9ydGFudDtiYWNrZ3JvdW5kOiNmZmYhaW1wb3J0YW50O2NvbG9yOiMxZTI5M2IhaW1wb3J0YW50O2N1cnNvcjpwb2ludGVyIWltcG9ydGFudDtsaW5lLWhlaWdodDoxLjI1IWltcG9ydGFudDt0ZXh0LWFsaWduOmxlZnQhaW1wb3J0YW50O3dpZHRoOjEwMCUhaW1wb3J0YW50O2JveC1zaXppbmc6Ym9yZGVyLWJveCFpbXBvcnRhbnR9LmNrLXFidG46aG92ZXJ7YmFja2dyb3VuZDojZWZmNmZmIWltcG9ydGFudDtib3JkZXItY29sb3I6IzkzYzVmZCFpbXBvcnRhbnQ7Y29sb3I6IzFkNGVkOCFpbXBvcnRhbnR9I2NrLWxlZnQtYm94IGlucHV0W3R5cGU9InN1Ym1pdCJdLCNjay1sZWZ0LWJveCBidXR0b25bdHlwZT0ic3VibWl0Il0sI2NrLWxlZnQtYm94IC5idG4tc3VjY2Vzc3tiYWNrZ3JvdW5kOiMxMGI5ODEhaW1wb3J0YW50O2JvcmRlcjpub25lIWltcG9ydGFudDtjb2xvcjojZmZmIWltcG9ydGFudDtmb250LXdlaWdodDo3MDAhaW1wb3J0YW50O2ZvbnQtc2l6ZToxMi41cHghaW1wb3J0YW50O3BhZGRpbmc6N3B4IDE4cHghaW1wb3J0YW50O2JvcmRlci1yYWRpdXM6N3B4IWltcG9ydGFudDtjdXJzb3I6cG9pbnRlciFpbXBvcnRhbnQ7bWFyZ2luOjAhaW1wb3J0YW50fSNjay1sZWZ0LWJveCBpbnB1dFt0eXBlPSJzdWJtaXQiXTpob3ZlciwjY2stbGVmdC1ib3ggYnV0dG9uW3R5cGU9InN1Ym1pdCJdOmhvdmVye2JhY2tncm91bmQ6IzA1OTY2OSFpbXBvcnRhbnR9LmNrLWNhbC1ib3h7YmFja2dyb3VuZDojZmZmIWltcG9ydGFudDtib3JkZXI6MXB4IHNvbGlkICNjYmQ1ZTEhaW1wb3J0YW50O2JvcmRlci1yYWRpdXM6N3B4IWltcG9ydGFudDtwYWRkaW5nOjZweCFpbXBvcnRhbnQ7bWFyZ2luLXRvcDo0cHghaW1wb3J0YW50O2JveC1zaGFkb3c6MCA0cHggMTJweCByZ2JhKDE1LDIzLDQyLC4wOCkhaW1wb3J0YW50fS5jay1jYWwtaGRye2Rpc3BsYXk6ZmxleCFpbXBvcnRhbnQ7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW4haW1wb3J0YW50O2FsaWduLWl0ZW1zOmNlbnRlcjFpbXBvcnRhbnQ7bWFyZ2luLWJvdHRvbTo0cHghaW1wb3J0YW50O2ZvbnQtc2l6ZToxMXB4IWltcG9ydGFudDtmb250LXdlaWdodDo3MDAhaW1wb3J0YW50O2NvbG9yOiMxZTI5M2IhaW1wb3J0YW50fS5jay1jYWwtbmF2e2JhY2tncm91bmQ6I2YxZjVmOSFpbXBvcnRhbnQ7Ym9yZGVyOjFweCBzb2xpZCAjY2JkNWUxIWltcG9ydGFudDtib3JkZXItcmFkaXVzOjRweCFpbXBvcnRhbnQ7cGFkZGluZzoxcHggNnB4IWltcG9ydGFudDtjdXJzb3I6cG9pbnRlciFpbXBvcnRhbnQ7Zm9udC1zaXplOjExcHghaW1wb3J0YW50O2ZvbnQtd2VpZ2h0OjcwMCFpbXBvcnRhbnQ7Y29sb3I6IzMzNDE1NSFpbXBvcnRhbnR9LmNrLWNhbC1ncmlke2Rpc3BsYXk6Z3JpZCFpbXBvcnRhbnQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdCg3LDFmcikhaW1wb3J0YW50O2dhcDoycHghaW1wb3J0YW50O3RleHQtYWxpZ246Y2VudGVyIWltcG9ydGFudH0uY2stY2FsLWRvd3tmb250LXNpemU6OXB4IWltcG9ydGFudDtmb250LXdlaWdodDo3MDAhaW1wb3J0YW50O2NvbG9yOiM2NDc0OGIhaW1wb3J0YW50O3BhZGRpbmc6MnB4IDAhaW1wb3J0YW50fS5jay1jYWwtZGF5e2ZvbnQtc2l6ZToxMC41cHghaW1wb3J0YW50O3BhZGRpbmc6NHB4IDAhaW1wb3J0YW50O2JvcmRlci1yYWRpdXM6NHB4IWltcG9ydGFudDtib3JkZXI6bm9uZSFpbXBvcnRhbnQ7YmFja2dyb3VuZDojZjhmYWZjIWltcG9ydGFudDtjb2xvcjojMGYxNzJhIWltcG9ydGFudDtjdXJzb3I6cG9pbnRlciFpbXBvcnRhbnQ7Zm9udC13ZWlnaHQ6NjAwIWltcG9ydGFudH0uY2stY2FsLWRheTpob3ZlcntiYWNrZ3JvdW5kOiMyNTYzZWIhaW1wb3J0YW50O2NvbG9yOiNmZmYhaW1wb3J0YW50fS5jay1jYWwtZGF5LnRvZHtib3JkZXI6MXB4IHNvbGlkICMyNTYzZWIhaW1wb3J0YW50O2NvbG9yOiMxZDRlZDghaW1wb3J0YW50fS5ncmlkLW12YyB0YWJsZSx0YWJsZS50YWJsZXt3aWR0aDoxMDAlIWltcG9ydGFudDtib3JkZXItY29sbGFwc2U6c2VwYXJhdGUhaW1wb3J0YW50O2JvcmRlci1zcGFjaW5nOjAgNXB4IWltcG9ydGFudDtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50IWltcG9ydGFudDtib3JkZXI6bm9uZSFpbXBvcnRhbnQ7bWFyZ2luOjAhaW1wb3J0YW50fS5ncmlkLW12YyB0aGVhZCB0aCx0YWJsZS50YWJsZSB0aGVhZCB0aHtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50IWltcG9ydGFudDtib3JkZXI6bm9uZSFpbXBvcnRhbnQ7Zm9udC1zaXplOjEwcHghaW1wb3J0YW50O3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZSFpbXBvcnRhbnQ7bGV0dGVyLXNwYWNpbmc6LjRweCFpbXBvcnRhbnQ7Y29sb3I6IzY0NzQ4YiFpbXBvcnRhbnQ7cGFkZGluZzowIDEwcHggMnB4IWltcG9ydGFudDtmb250LXdlaWdodDo3MDAhaW1wb3J0YW50fS5ncmlkLW12YyB0Ym9keSB0cix0YWJsZS50YWJsZSB0Ym9keSB0cntiYWNrZ3JvdW5kOiNmZmZmZmYhaW1wb3J0YW50O2JveC1zaGFkb3c6MCAxcHggMnB4IHJnYmEoMTUsMjMsNDIsLjA0KSFpbXBvcnRhbnR9LmdyaWQtbXZjIHRib2R5IHRkLHRhYmxlLnRhYmxlIHRib2R5IHRke3BhZGRpbmc6OHB4IDEwcHghaW1wb3J0YW50O2JvcmRlci10b3A6MXB4IHNvbGlkICNlMmU4ZjAhaW1wb3J0YW50O2JvcmRlci1ib3R0b206MXB4IHNvbGlkICNlMmU4ZjAhaW1wb3J0YW50O2ZvbnQtc2l6ZToxMnB4IWltcG9ydGFudDtsaW5lLWhlaWdodDoxLjQhaW1wb3J0YW50O3ZlcnRpY2FsLWFsaWduOnRvcCFpbXBvcnRhbnR9LmdyaWQtbXZjIHRib2R5IHRkOmZpcnN0LWNoaWxkLHRhYmxlLnRhYmxlIHRib2R5IHRkOmZpcnN0LWNoaWxke2JvcmRlci1sZWZ0OjFweCBzb2xpZCAjZTJlOGYwIWltcG9ydGFudDtib3JkZXItcmFkaXVzOjdweCAwIDAgN3B4IWltcG9ydGFudH0uZ3JpZC1tdmMgdGJvZHkgdGQ6bGFzdC1jaGlsZCx0YWJsZS50YWJsZSB0Ym9keSB0ZDpsYXN0LWNoaWxke2JvcmRlci1yaWdodDoxcHggc29saWQgI2UyZThmMCFpbXBvcnRhbnQ7Ym9yZGVyLXJhZGl1czowIDdweCA3cHggMCFpbXBvcnRhbnQ7d2hpdGUtc3BhY2U6bm93cmFwIWltcG9ydGFudH0uY2stY3JpdC1yb3cgdGQ6Zmlyc3QtY2hpbGR7Ym9yZGVyLWxlZnQ6NHB4IHNvbGlkICNlZjQ0NDQhaW1wb3J0YW50fS5jay1jcml0LXJvdyB0ZHtiYWNrZ3JvdW5kOiNmZmZhZmEhaW1wb3J0YW50O2NvbG9yOiM5OTFiMWIhaW1wb3J0YW50fS5jay1zeXMtcm93IHRke2JhY2tncm91bmQ6I2Y4ZmFmYyFpbXBvcnRhbnQ7Y29sb3I6IzY0NzQ4YiFpbXBvcnRhbnQ7Zm9udC1zaXplOjExLjVweCFpbXBvcnRhbnR9Jztkb2MuaGVhZC5hcHBlbmRDaGlsZChpYyk7Y29uc3QgYWRkPXR4dD0+e2NvbnN0IHY9dGEudmFsdWUudHJpbSgpO2lmKCF2LmluY2x1ZGVzKHR4dCkpe3RhLnZhbHVlPXY/disnOyAnK3R4dDp0eHQ7dGEuZGlzcGF0Y2hFdmVudChuZXcgRXZlbnQoJ2lucHV0Jyx7YnViYmxlczp0cnVlfSkpO3RhLmRpc3BhdGNoRXZlbnQobmV3IEV2ZW50KCdjaGFuZ2UnLHtidWJibGVzOnRydWV9KSk7fXRhLmZvY3VzKCk7fTtjb25zdCBiYXI9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2Jhci5pZD0nY2stZGlzcCc7YmFyLnN0eWxlLmNzc1RleHQ9J21hcmdpbjo3cHggMDtkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjFmciAxZnI7Z2FwOjdweDthbGlnbi1pdGVtczpzdHJldGNoO3dpZHRoOjEwMCUnO2NvbnN0IG1rQ29sPSh0aXRsZSxiZyxjb2wpPT57Y29uc3QgYm94PWRvYy5jcmVhdGVFbGVtZW50KCdkaXYnKTtib3guc3R5bGUuY3NzVGV4dD0ncGFkZGluZzo3cHg7YmFja2dyb3VuZDojZjhmYWZjO2JvcmRlcjoxcHggc29saWQgI2UyZThmMDtib3JkZXItcmFkaXVzOjhweDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2dhcDo0cHgnO2NvbnN0IHRhZz1kb2MuY3JlYXRlRWxlbWVudCgnc3BhbicpO3RhZy50ZXh0Q29udGVudD10aXRsZTt0YWcuc3R5bGUuY3NzVGV4dD0nZm9udC1zaXplOjkuNXB4O2ZvbnQtd2VpZ2h0OjgwMDtiYWNrZ3JvdW5kOicrYmcrJztjb2xvcjonK2NvbCsnO3BhZGRpbmc6MnB4IDZweDtib3JkZXItcmFkaXVzOjRweDt0ZXh0LWFsaWduOmNlbnRlcjt0ZXh0LXRyYW5zZm9ybTp1cHBlcmNhc2U7bGV0dGVyLXNwYWNpbmc6LjNweDttYXJnaW4tYm90dG9tOjJweCc7Ym94LmFwcGVuZENoaWxkKHRhZyk7cmV0dXJuIGJveDt9O2NvbnN0IGxlZnRDb2w9bWtDb2woJ1ByaW1hcnkgJiBPdXRyZWFjaCcsJyNkYmVhZmUnLCcjMWQ0ZWQ4Jyk7WydMZWZ0IHByaW1hcnkgdm9pY2VtYWlsJywnUHJpbWFyeSB2b2ljZW1haWwgZnVsbCcsJ1ByaW1hcnkgdm9pY2VtYWlsIG5vdCBzZXR1cCcsJ1ByaW1hcnkgbnVtYmVyIGRpc2Nvbm5lY3RlZCddLmZvckVhY2godD0+e2NvbnN0IGI9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpO2IudHlwZT0nYnV0dG9uJztiLmNsYXNzTmFtZT0nY2stcWJ0bic7Yi50ZXh0Q29udGVudD10O2Iub25jbGljaz0oKT0+YWRkKHQpO2xlZnRDb2wuYXBwZW5kQ2hpbGQoYik7fSk7Y29uc3QgcHRwQnRuPWRvYy5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtwdHBCdG4uaWQ9J2NrLXB0cC1idG4nO3B0cEJ0bi50eXBlPSdidXR0b24nO3B0cEJ0bi5pbm5lckhUTUw9J0N1c3RvbWVyIHdpbGwgcGF5IGJ5ICYjMTI4MTk3Oyc7cHRwQnRuLnN0eWxlLmNzc1RleHQ9J3dpZHRoOjEwMCU7Zm9udC1zaXplOjExcHg7cGFkZGluZzo0cHggN3B4O2JvcmRlcjoxcHggc29saWQgIzkzYzVmZDtib3JkZXItcmFkaXVzOjVweDtiYWNrZ3JvdW5kOiNlZmY2ZmY7Y29sb3I6IzFkNGVkODtmb250LXdlaWdodDo3MDA7Y3Vyc29yOnBvaW50ZXI7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2Vlbjtib3gtc2l6aW5nOmJvcmRlci1ib3g7bWFyZ2luLXRvcDoycHgnO2NvbnN0IGNhbEJveD1kb2MuY3JlYXRlRWxlbWVudCgnZGl2Jyk7Y2FsQm94LmNsYXNzTmFtZT0nY2stY2FsLWJveCc7Y2FsQm94LnN0eWxlLmRpc3BsYXk9J25vbmUnO2xldCBjYWxEYXRlPW5ldyBEYXRlKCk7Y29uc3QgcmVuZGVyQ2FsPSgpPT57Y2FsQm94LmlubmVySFRNTD0nJztjb25zdCB5PWNhbERhdGUuZ2V0RnVsbFllYXIoKSxtPWNhbERhdGUuZ2V0TW9udGgoKSxub3c9bmV3IERhdGUoKTtjb25zdCBtb250aHM9WydKYW4nLCdGZWInLCdNYXInLCdBcHInLCdNYXknLCdKdW4nLCdKdWwnLCdBdWcnLCdTZXAnLCdPY3QnLCdOb3YnLCdEZWMnXTtjb25zdCBoZHI9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2hkci5jbGFzc05hbWU9J2NrLWNhbC1oZHInO2NvbnN0IHByZXZCPWRvYy5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtwcmV2Qi50eXBlPSdidXR0b24nO3ByZXZCLmNsYXNzTmFtZT0nY2stY2FsLW5hdic7cHJldkIudGV4dENvbnRlbnQ9JzwnO3ByZXZCLm9uY2xpY2s9ZT0+e2Uuc3RvcFByb3BhZ2F0aW9uKCk7Y2FsRGF0ZT1uZXcgRGF0ZSh5LG0tMSwxKTtyZW5kZXJDYWwoKTt9O2NvbnN0IG5leHRCPWRvYy5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtuZXh0Qi50eXBlPSdidXR0b24nO25leHRCLmNsYXNzTmFtZT0nY2stY2FsLW5hdic7bmV4dEIudGV4dENvbnRlbnQ9Jz4nO25leHRCLm9uY2xpY2s9ZT0+e2Uuc3RvcFByb3BhZ2F0aW9uKCk7Y2FsRGF0ZT1uZXcgRGF0ZSh5LG0rMSwxKTtyZW5kZXJDYWwoKTt9O2NvbnN0IGxibD1kb2MuY3JlYXRlRWxlbWVudCgnc3BhbicpO2xibC50ZXh0Q29udGVudD1tb250aHNbbV0rJyAnK3k7aGRyLmFwcGVuZENoaWxkKHByZXZCKTtoZHIuYXBwZW5kQ2hpbGQobGJsKTtoZHIuYXBwZW5kQ2hpbGQobmV4dEIpO2NhbEJveC5hcHBlbmRDaGlsZChoZHIpO2NvbnN0IGdyaWQ9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2dyaWQuY2xhc3NOYW1lPSdjay1jYWwtZ3JpZCc7WydTJywnTScsJ1QnLCdXJywnVCcsJ0YnLCdTJ10uZm9yRWFjaChkPT57Y29uc3QgZHc9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2RpdicpO2R3LmNsYXNzTmFtZT0nY2stY2FsLWRvdyc7ZHcudGV4dENvbnRlbnQ9ZDtncmlkLmFwcGVuZENoaWxkKGR3KTt9KTtjb25zdCBmaXJzdERheT1uZXcgRGF0ZSh5LG0sMSkuZ2V0RGF5KCksZGF5c0luTW89bmV3IERhdGUoeSxtKzEsMCkuZ2V0RGF0ZSgpO2ZvcihsZXQgaT0wO2k8Zmlyc3REYXk7aSsrKXtncmlkLmFwcGVuZENoaWxkKGRvYy5jcmVhdGVFbGVtZW50KCdkaXYnKSk7fWZvcihsZXQgZD0xO2Q8PWRheXNJbk1vO2QrKyl7Y29uc3QgZGI9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpO2RiLnR5cGU9J2J1dHRvbic7ZGIuY2xhc3NOYW1lPSdjay1jYWwtZGF5JztpZihkPT09bm93LmdldERhdGUoKSYmbT09PW5vdy5nZXRNb250aCgpJiZ5PT09bm93LmdldEZ1bGxZZWFyKCkpZGIuY2xhc3NMaXN0LmFkZCgndG9kJyk7ZGIudGV4dENvbnRlbnQ9ZDtkYi5vbmNsaWNrPWU9PntlLnN0b3BQcm9wYWdhdGlvbigpO2NvbnN0IGlzbz15KyctJytTdHJpbmcobSsxKS5wYWRTdGFydCgyLCcwJykrJy0nK1N0cmluZyhkKS5wYWRTdGFydCgyLCcwJyk7YWRkKCdDYWxsZWQgY3VzdG9tZXIgc2FpZCB0aGV5IHdpbGwgcGF5IGJhbGFuY2Ugb24gJysobSsxKSsnLycrZCsnLycreSsnLicpO3dpbmRvdy5fY2tTZXRQdHAoaWQsaXNvKTtjYWxCb3guc3R5bGUuZGlzcGxheT0nbm9uZSc7fTtncmlkLmFwcGVuZENoaWxkKGRiKTt9Y2FsQm94LmFwcGVuZENoaWxkKGdyaWQpO307cHRwQnRuLm9uY2xpY2s9ZT0+e2Uuc3RvcFByb3BhZ2F0aW9uKCk7aWYoY2FsQm94LnN0eWxlLmRpc3BsYXk9PT0nbm9uZScpe2NhbERhdGU9bmV3IERhdGUoKTtyZW5kZXJDYWwoKTtjYWxCb3guc3R5bGUuZGlzcGxheT0nYmxvY2snO31lbHNle2NhbEJveC5zdHlsZS5kaXNwbGF5PSdub25lJzt9fTtsZWZ0Q29sLmFwcGVuZENoaWxkKHB0cEJ0bik7bGVmdENvbC5hcHBlbmRDaGlsZChjYWxCb3gpO2NvbnN0IG91dFRhZz1kb2MuY3JlYXRlRWxlbWVudCgnc3BhbicpO291dFRhZy50ZXh0Q29udGVudD0nT3V0cmVhY2gnO291dFRhZy5zdHlsZS5jc3NUZXh0PSdmb250LXNpemU6OS41cHg7Zm9udC13ZWlnaHQ6ODAwO2JhY2tncm91bmQ6I2QxZmFlNTtjb2xvcjojMDQ3ODU3O3BhZGRpbmc6MnB4IDZweDtib3JkZXItcmFkaXVzOjRweDt0ZXh0LWFsaWduOmNlbnRlcjt0ZXh0LXRyYW5zZm9ybTp1cHBlcmNhc2U7bGV0dGVyLXNwYWNpbmc6LjNweDttYXJnaW4tdG9wOjRweDttYXJnaW4tYm90dG9tOjJweCc7bGVmdENvbC5hcHBlbmRDaGlsZChvdXRUYWcpO1snU2VudCBwcmltYXJ5IGFuIGVtYWlsJywnU2VudCBTTVMnXS5mb3JFYWNoKHQ9Pntjb25zdCBiPWRvYy5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtiLnR5cGU9J2J1dHRvbic7Yi5jbGFzc05hbWU9J2NrLXFidG4nO2IudGV4dENvbnRlbnQ9dDtiLm9uY2xpY2s9KCk9PmFkZCh0KTtsZWZ0Q29sLmFwcGVuZENoaWxkKGIpO30pO2NvbnN0IHJpZ2h0Q29sPW1rQ29sKCdBbHRlcm5hdGUnLCcjZWRlOWZlJywnIzZkMjhkOScpO1snTGVmdCBhbHRlcm5hdGUgdm9pY2VtYWlsJywnQWx0ZXJuYXRlIHZvaWNlbWFpbCBmdWxsJywnQWx0ZXJuYXRlIG51bWJlciBkaXNjb25uZWN0ZWQnLCdTcG9rZSB3aXRoIGFsdGVybmF0ZSB0byBoYXZlIHRoZSBwcmltYXJ5IGNhbGwgdXMnXS5mb3JFYWNoKHQ9Pntjb25zdCBiPWRvYy5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtiLnR5cGU9J2J1dHRvbic7Yi5jbGFzc05hbWU9J2NrLXFidG4nO2IudGV4dENvbnRlbnQ9dDtiLm9uY2xpY2s9KCk9PmFkZCh0KTtyaWdodENvbC5hcHBlbmRDaGlsZChiKTt9KTtiYXIuYXBwZW5kQ2hpbGQobGVmdENvbCk7YmFyLmFwcGVuZENoaWxkKHJpZ2h0Q29sKTt0YS5wYXJlbnROb2RlLmluc2VydEJlZm9yZShiYXIsdGEubmV4dFNpYmxpbmcpO2NvbnN0IGNyaXRDYj1kb2MucXVlcnlTZWxlY3RvcignaW5wdXRbdHlwZT0iY2hlY2tib3giXVtuYW1lKj0iQ3JpdGljYWwiXSxpbnB1dFt0eXBlPSJjaGVja2JveCJdW2lkKj0iQ3JpdGljYWwiXScpO2lmKGNyaXRDYiYmIWNyaXRDYi5jaGVja2VkKWNyaXRDYi5jaGVja2VkPXRydWU7aWYoZm9ybSl7Zm9ybS5xdWVyeVNlbGVjdG9yQWxsKCdhLGJ1dHRvbixpbnB1dFt0eXBlPSJidXR0b24iXScpLmZvckVhY2goZWw9Pntjb25zdCB0PShlbC50ZXh0Q29udGVudHx8ZWwudmFsdWV8fCcnKS50cmltKCk7aWYodD09PSdCYWNrJyllbC5zdHlsZS5kaXNwbGF5PSdub25lJzt9KTtjb25zdCBzdWJCdG49Zm9ybS5xdWVyeVNlbGVjdG9yKCdpbnB1dFt0eXBlPSJzdWJtaXQiXSxidXR0b25bdHlwZT0ic3VibWl0Il0nKTtpZihjcml0Q2ImJnN1YkJ0bil7Y29uc3QgY3JpdExibD1jcml0Q2IuY2xvc2VzdCgnbGFiZWwnKXx8Y3JpdENiLnBhcmVudEVsZW1lbnQ7Y29uc3QgZm9vdD1kb2MuY3JlYXRlRWxlbWVudCgnZGl2Jyk7Zm9vdC5pZD0nY2stZm9vdC1yb3cnO2Zvb3Quc3R5bGUuY3NzVGV4dD0nZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjttYXJnaW4tdG9wOjZweDtwYWRkaW5nLXRvcDo2cHg7Ym9yZGVyLXRvcDoxcHggc29saWQgI2UyZThmMCc7c3ViQnRuLnBhcmVudE5vZGUuaW5zZXJ0QmVmb3JlKGZvb3Qsc3ViQnRuKTtpZihjcml0TGJsKWZvb3QuYXBwZW5kQ2hpbGQoY3JpdExibCk7Zm9vdC5hcHBlbmRDaGlsZChzdWJCdG4pO31mb3JtLmFkZEV2ZW50TGlzdGVuZXIoJ3N1Ym1pdCcsKCk9PntpZihhdXRvTmV4dCYmaWQpc2V0VGltZW91dCgoKT0+d2luZG93Ll9ja05leHQoaWQpLDY1MCk7fSk7fWNvbnN0IHRibD1kb2MucXVlcnlTZWxlY3RvcigndGFibGUudGFibGUsLmdyaWQtbXZjLHRhYmxlJyk7aWYodGJsKXt0YmwucXVlcnlTZWxlY3RvckFsbCgndGJvZHkgdHInKS5mb3JFYWNoKHRyPT57Y29uc3QgdHh0PXRyLnRleHRDb250ZW50fHwnJztpZih0eHQuaW5jbHVkZXMoJyhDcml0aWNhbCBOb3RlKScpKXRyLmNsYXNzTGlzdC5hZGQoJ2NrLWNyaXQtcm93Jyk7ZWxzZSBpZih0eHQuaW5jbHVkZXMoJ1dzcyBUYXNrIFVzZXInKXx8dHh0LmluY2x1ZGVzKCdEZWxpbnF1ZW5jeScpKXRyLmNsYXNzTGlzdC5hZGQoJ2NrLXN5cy1yb3cnKTt9KTt9aWYoZm9ybSYmdGJsKXtjb25zdCBzcGxpdD1kb2MuY3JlYXRlRWxlbWVudCgnZGl2Jyk7c3BsaXQuc3R5bGUuY3NzVGV4dD0nZGlzcGxheTpmbGV4O2dhcDoxMnB4O2FsaWduLWl0ZW1zOmZsZXgtc3RhcnQ7bWFyZ2luLXRvcDo0cHg7d2lkdGg6MTAwJSc7Y29uc3QgTD1kb2MuY3JlYXRlRWxlbWVudCgnZGl2Jyk7TC5pZD0nY2stbGVmdC1ib3gnO0wuc3R5bGUuY3NzVGV4dD0nZmxleDowIDAgMzMlO21pbi13aWR0aDoyOTVweDtiYWNrZ3JvdW5kOiNmZmZmZmY7cGFkZGluZzoxMHB4O2JvcmRlcjoxcHggc29saWQgI2UyZThmMDtib3JkZXItcmFkaXVzOjlweDtib3gtc2hhZG93OjAgMXB4IDJweCByZ2JhKDE1LDIzLDQyLC4wMyknO2NvbnN0IFI9ZG9jLmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1Iuc3R5bGUuY3NzVGV4dD0nZmxleDoxO21pbi13aWR0aDowO21heC1oZWlnaHQ6Y2FsYygxMDB2aCAtIDExNXB4KTtvdmVyZmxvdy15OmF1dG8nO2Zvcm0ucGFyZW50Tm9kZS5pbnNlcnRCZWZvcmUoc3BsaXQsZm9ybSk7TC5hcHBlbmRDaGlsZChmb3JtKTtSLmFwcGVuZENoaWxkKHRibC5jbG9zZXN0KCcuZ3JpZC1tdmMnKXx8dGJsKTtzcGxpdC5hcHBlbmRDaGlsZChMKTtzcGxpdC5hcHBlbmRDaGlsZChSKTtBcnJheS5mcm9tKHNwbGl0LnBhcmVudEVsZW1lbnQuY2hpbGRyZW4pLmZvckVhY2goc2liPT57aWYoc2liIT09c3BsaXQmJiFzaWIucXVlcnlTZWxlY3RvcignYVtocmVmKj0iT3ZlcnZpZXciXSxhW2hyZWYqPSJDdXN0b21lciJdJykpc2liLnN0eWxlLmRpc3BsYXk9J25vbmUnO30pO319Y2F0Y2goZSl7fX1jb25zdCBfbm9ybVBoPXM9PihzfHwnJykucmVwbGFjZSgvXEQvZywnJykucmVwbGFjZSgvXjEoPz1cZHsxMH0kKS8sJycpO2Z1bmN0aW9uIGxvYWRPdihjKXtpZighY3x8Yy5vdkxvYWRlZHx8IWMuaWQpcmV0dXJuO2Mub3ZMb2FkZWQ9dHJ1ZTtmZXRjaCgnL0FmZmlsaWF0ZS8nK0FGRisnL0NvbnRyYWN0L092ZXJ2aWV3LycrYy5pZCx7Y3JlZGVudGlhbHM6J3NhbWUtb3JpZ2luJ30pLnRoZW4ocj0+ci50ZXh0KCkpLnRoZW4oaHRtbD0+e2NvbnN0IGRvYz1uZXcgRE9NUGFyc2VyKCkucGFyc2VGcm9tU3RyaW5nKGh0bWwsJ3RleHQvaHRtbCcpO2NvbnN0IGRsPWRvYy5xdWVyeVNlbGVjdG9yKCcjb3ZlcnZpZXdfX2N1c3RvbWVyRWRpdFBhbmVsIGRsLmRlc2NyaXB0aW9uLWxpc3QtLWN1c3RvbWVyRWRpdCcpfHxkb2MucXVlcnlTZWxlY3RvcignI292ZXJ2aWV3X19jdXN0b21lckVkaXRQYW5lbCBkbCcpO2lmKCFkbClyZXR1cm47Y29uc3Qgc2Vlbj1uZXcgU2V0KCk7Y29uc3QgbGlzdD1bXTtsZXQgbGJsPScnO0FycmF5LmZyb20oZGwuY2hpbGRyZW4pLmZvckVhY2goZWw9PntpZihlbC50YWdOYW1lPT09J0RUJyl7bGJsPWVsLnRleHRDb250ZW50LnJlcGxhY2UoLzovZywnJykudHJpbSgpO31lbHNlIGlmKGVsLnRhZ05hbWU9PT0nREQnJiYvcGhvbmUvaS50ZXN0KGxibCkpe2NvbnN0IHJhdz1lbC50ZXh0Q29udGVudC5yZXBsYWNlKC9ccysvZywnICcpLnRyaW0oKTtjb25zdCBub3JtPV9ub3JtUGgocmF3KTtpZihub3JtLmxlbmd0aD49NyYmIXNlZW4uaGFzKG5vcm0pKXtzZWVuLmFkZChub3JtKTtjb25zdCBsb3c9bGJsLnRvTG93ZXJDYXNlKCk7bGV0IHQ9J290aGVyJztpZihsb3cuaW5jbHVkZXMoJ3ByaW1hcnknKSl0PSdwcmltYXJ5JztlbHNlIGlmKGxvdy5pbmNsdWRlcygnYWx0ZXJuYXRlJykpdD0nYWx0ZXJuYXRlJztlbHNlIGlmKGxvdy5pbmNsdWRlcygnbW9iaWxlJykpdD0nbW9iaWxlXycrKGxpc3QuZmlsdGVyKHg9PngudC5zdGFydHNXaXRoKCdtb2JpbGUnKSkubGVuZ3RoKzEpO2Vsc2UgaWYobG93LmluY2x1ZGVzKCd3b3JrJykpdD0nd29yayc7bGlzdC5wdXNoKHtsOmxibCxuOnJhdyx0OnR9KTt9fX0pO2lmKGxpc3QubGVuZ3RoKXtjLm92UGhzPWxpc3Q7aWYoc2VsSWQ9PT1jLmlkKXJlbmRlcihmYWxzZSk7fX0pLmNhdGNoKCgpPT57Yy5vdkxvYWRlZD1mYWxzZTt9KTt9ZnVuY3Rpb24gcmVuZGVyKHJlbG9hZElmcil7Y29uc3Qgbm93PURhdGUubm93KCk7T2JqZWN0LmtleXMoY2gpLmZvckVhY2goaz0+e2NvbnN0IGE9Y2hba107aWYoYSYmYS5sZW5ndGgmJm5vdy1uZXcgRGF0ZShhW2EubGVuZ3RoLTFdLnRpbWVzdGFtcCkuZ2V0VGltZSgpPjg2NDAwMDAwKWRlbGV0ZSBjaFtrXTt9KTtsZXQgZG9uZUNudD0wLHJlbUJhbD0wLHB0cE92ZXI9MCxwdHBEdWU9MCxwdHBUb3Q9MDt2YWxpZC5mb3JFYWNoKGM9Pntjb25zdCBiPXBhcnNlRmxvYXQoKGMudG90fHwnMCcpLnJlcGxhY2UoL1skLF0vZywnJykpfHwwO2lmKGNoW2MuaWRdKWRvbmVDbnQrKztlbHNlIHJlbUJhbCs9Yjtjb25zdCBwPXB0cFtjLmlkXTtpZihwKXtjb25zdCBjdXJCPV9ja0JhbChjLnRvdCkscHJvbUI9X2NrQmFsKHAuYmFsYW5jZUF0UHJvbWlzZSk7aWYoY3VyQjw9MCl7d2luZG93Ll9ja0J1bXBTdGF0KGMuaWQsJ2tlcHQnKTtkZWxldGUgcHRwW2MuaWRdO3dpbmRvdy5fY2tTYXZlUHRwKGMuaWQpO31lbHNle3B0cFRvdCsrO2NvbnN0IHN0PV9ja1B0cFN0YXQocCk7aWYoY3Q9PT0nb3ZlcmR1ZScpe3B0cE92ZXIrKztpZighcC5icm9rZW5Db3VudGVkKXtwLmJyb2tlbkNvdW50ZWQ9dHJ1ZTt3aW5kb3cuX2NrQnVtcFN0YXQoYy5pZCwnYnJva2VuJyk7d2luZG93Ll9ja1NhdmVQdHAoYy5pZCk7fX1lbHNlIGlmKHN0PT09J2R1ZScpcHRwRHVlKys7cC5fcGFydGlhbD0ocHJvbUI+MCYmY3VyQjxwcm9tQik7cC5fY3VyQj1jLnRvdDt9fX0pO2NvbnN0IHBwPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1wdHAtcGlsbCcpO2lmKHBwKXtpZihwdHBPdmVyPjApe3BwLnRleHRDb250ZW50PSdQVFA6ICcrcHRwT3ZlcisnIG92ZXJkdWUnKyhwdHBEdWU/JyAvICcrcHRwRHVlKycgZHVlJzonJyk7cHAuc3R5bGUuY29sb3I9JyNmY2E1YTUnO3BwLnN0eWxlLmJvcmRlckNvbG9yPSdyZ2JhKDI0OCwxMTMsMTEzLC41KSc7cHAuc3R5bGUuYmFja2dyb3VuZD0ncmdiYSgxMjcsMjksMjksLjYpJzt9ZWxzZSBpZihwdHBEdWU+MCl7cHAudGV4dENvbnRlbnQ9J1BUUDogJytwdHBEdWUrJyBkdWUgdG9kYXknO3BwLnN0eWxlLmNvbG9yPScjZmRlNjhhJztwcCuc3R5bGUuYm9yZGVyQ29sb3I9J3JnYmEoMjUxLDE5MSwzNiwuNCknO3BwLnN0eWxlLmJhY2tncm91bmQ9J3JnYmEoMTIwLDUzLDE1LC41KSc7fWVsc2V7cHAudGV4dENvbnRlbnQ9J1BUUDogJytwdHBUb3Q7cHAuc3R5bGUuY29sb3I9JyNhNWI0ZmMnO3BwLnN0eWxlLmJvcmRlckNvbG9yPSdyZ2JhKDE2NSwxODAsMjUyLC4zKSc7cHAuc3R5bGUuYmFja2dyb3VuZD0ncmdiYSgzMCw0MSw1OSwuODUpJzt9fWNvbnN0IHBjdD12YWxpZC5sZW5ndGg/TWF0aC5yb3VuZCgoZG9uZUNudC92YWxpZC5sZW5ndGgpKjEwMCk6MCxmaWxsPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1wcm9nLWZpbGwnKTtpZihmaWxsKWZpbGwuc3R5bGUud2lkdGg9cGN0KyclJztkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stcHJvZy10eHQnKS50ZXh0Q29udGVudD0nRG9uZTogJytkb25lQ250KycgLyAnK3ZhbGlkLmxlbmd0aCsnICgnK3BjdCsnJSknO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1yZW0tYmFsJykudGV4dENvbnRlbnQ9J1F1ZXVlOiAkJytyZW1CYWwudG9Mb2NhbGVTdHJpbmcoJ2VuLVVTJyx7bWluaW11bUZyYWN0aW9uRGlnaXRzOjIsbWF4aW11bUZyYWN0aW9uRGlnaXRzOjJ9KTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stdmVsJykudGV4dENvbnRlbnQ9J1Nlc3Npb246ICcrc2Vzc0NhbGxzO2xldCBsaXN0PXZhbGlkLmZpbHRlcihjPT57aWYocXJ5KXtjb25zdCBxPXFyeS50b0xvd2VyQ2FzZSgpO2lmKCEoYy5ubSsnICcrYy5jbisnICcrYy5ybSsnICcrYy5wMSsnICcrYy5wMisnICcrYy5hcCkudG9Mb3dlckNhc2UoKS5pbmNsdWRlcyhxKSlyZXR1cm4gZmFsc2U7fWNvbnN0IGlzRD0hIWNoW2MuaWRdLGRsPXBhcnNlSW50KGMuZGwsMTApfHwwLGJhbD1wYXJzZUZsb2F0KChjLnRvdHx8JzAnKS5yZXBsYWNlKC9bJCxdL2csJycpKXx8MDtjb25zdCBjcD1wdHBbYy5pZF0sY3BzPWNwP19ja1B0cFN0YXQoY3ApOicnO2lmKGZsdD09PSdwdHAnKXJldHVybiEhY3A7aWYoZmx0PT09J2RvbmUnKXJldHVybiBpc0Q7aWYoZmx0PT09J2NyaXQnKXJldHVybiBjLmNyJiYhaXNEO2lmKGZsdD09PSczMHAnKXJldHVybiBkbD49MzAmJiFpc0Q7aWYoZmx0PT09J2hpJylyZXR1cm4gYmFsPj01MDAmJiFpc0Q7aWYoY3BzPT09J3VwY29taW5nJylyZXR1cm4gZmFsc2U7cmV0dXJuIWlzRDt9KTtpZihzcnQ9PT0nZGxfaGknKWxpc3Quc29ydCgoYSxiKT0+KHBhcnNlSW50KGIuZGwsMTApfHwwKS0ocGFyc2VJbnQoYS5kbCwxMCl8fDApKTtpZihzcnQ9PT0nZGxfbG8nKWxpc3Quc29ydCgoYSxiKT0+KHBhcnNlSW50KGEuZGwsMTApfHwwKS0ocGFyc2VJbnQoYi5kbCwxMCl8fDApKTtpZihzcnQ9PT0nYmFsX2hpJypsaXN0LnNvcnQoKGEsYik9PihwYXJzZUZsb2F0KChiLnRvdHx8JzAnKS5yZXBsYWNlKC9bJCxdL2csJycpKXx8MCktKHBhcnNlRmxvYXQoKGEudG90fHwnMCcpLnJlcGxhY2UoL1skLF0vZywnJykpfHwwKSk7aWYoZmx0PT09J3B0cCcpbGlzdC5zb3J0KChhLGIpPT57Y29uc3QgcGE9cHRwW2EuaWRdP3B0cFthLmlkXS5wcm9taXNlRGF0ZTonOTk5OScscGI9cHRwW2IuaWRdP3B0cFtiLmlkXS5wcm9taXNlRGF0ZTonOTk5OSc7cmV0dXJuIHBhPHBiPy0xOnBhPnBiPzE6MDt9KTtlbHNlIGlmKGZsdD09PSdhbGwnKWxpc3Quc29ydCgoYSxiKT0+e2NvbnN0IHNhPXB0cFthLmlkXSYmX2NrUHRwU3RhdChwdHBbYS5pZF0pPT09J292ZXJkdWUnPzA6MSxzYj1wdHBbYi5pZF0mJl9ja1B0cFN0YXQocHRwW2IuaWRdKT09PSdvdmVyZHVlJz8wOjE7cmV0dXJuIHNhLXNiO30pO2lmKCFzZWxJZHx8IWxpc3Quc29tZSh4PT54LmlkPT09c2VsSWQpKXtzZWxJZD1saXN0Lmxlbmd0aD9saXN0WzBdLmlkOm51bGw7cmVsb2FkSWZyPXRydWU7fWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1saXN0JykuaW5uZXJIVE1MPWxpc3QubWFwKGM9Pntjb25zdCBkbD1wYXJzZUludChjLmRsLDEwKXx8MDtyZXR1cm4nPGRpdiBjbGFzcz0iY2staXRlbSAnKyhjLmlkPT09c2VsSWQ/J3NlbCc6JycpKycgJysoY2hbYy5pZF0/J2RvbmUnOicnKSsnIiBvbmNsaWNrPSJfY2tTZWwoXCcnK2MuaWQrJ1wnKSI+PGRpdiBzdHlsZT1taW4td2lkdGg6MDtwYWRkaW5nLXJpZ2h0OjZweD48ZGl2IHN0eWxlPSJmb250LXNpemU6MTJweDtmb250LXdlaWdodDo3MDA7Y29sb3I6IzBmMTcyYTt3aGl0ZS1zcGFjZTpub3dyYXA7b3ZlcmZsb3c6aGlkZGVuO3RleHQtb3ZlcmZsb3c6ZWxsaXBzaXMiPicrYy5ubSsnPC9kaXY+PGRpdiBzdHlsZT0iZm9udC1zaXplOjExcHg7Y29sb3I6IzY0NzQ4YjttYXJnaW4tdG9wOjFweCI+VW5pdCA8Yj4nK2Mucm0rJzwvYj4gJm1pZGRvdDsgPHNwYW4gc3R5bGU9ImZvbnQtd2VpZ2h0OjYwMDtjb2xvcjonKyhkbD49MzA/JyNlMTFkNDgnOicjNDc1NTY5JykrJyI+JytkbCsnZCBsYXRlPC9zcGFuPicrKHB0cFtjLmlkXT8oKCk9Pntjb25zdCBzPV9ja1B0cFN0YXQocHRwW2MuaWRdKTtjb25zdCBiZz1zPT09J292ZXJkdWUnPycjZmVlMmUyO2NvbG9yOiNiOTFjMWMnOnM9PT0nZHVlJz8nI2ZlZjNjNztjb2xvcjojOTI0MDBlJzonI2RiZWFmZTtjb2xvcjojMWQ0ZWQ4Jztjb25zdCBsYj1wdHBbYy5pZF0uX3BhcnRpYWw/J1BBUlRJQUwnOnM9PT0nb3ZlcmR1ZSc/J0JST0tFTic6cz09PSdkdWUnPydEVUUnOidQVFAnO3JldHVybicgPHNwYW4gc3R5bGU9ImZvbnQtc2l6ZTo5cHg7Zm9udC13ZWlnaHQ6ODAwO3BhZGRpbmc6MXB4IDRweDtib3JkZXItcmFkaXVzOjNweDtiYWNrZ3JvdW5kOicrYmcrJyI+JytsYisnICcrX2NrRm10RChwdHBbYy5pZF0ucHJvbWlzZURhdGUpLnJlcGxhY2UoL1wvMjBcZFxkJC8sJycpKyc8L3NwYW4+Jzt9KSgpOicnKSsnPC9kaXY+PC9kaXY+PGRpdiBzdHlsZT0iZm9udC1zaXplOjEycHg7Zm9udC13ZWlnaHQ6NzAwO2NvbG9yOiMwZjE3MmE7YmFja2dyb3VuZDojZjFmNWY5O3BhZGRpbmc6M3B4IDZweDtib3JkZXItcmFkaXVzOjVweDtmbGV4LXNocmluazowIj4nK2MudG90Kyc8L2Rpdj48L2Rpdj4nO30pLmpvaW4oJycpfHwnPGRpdiBzdHlsZT1wYWRkaW5nOjIwcHg7dGV4dC1hbGlnbjpjZW50ZXI7Zm9udC1zaXplOjEycHg7Y29sb3I6IzY0NzQ4Yj5ObyBjb250cmFjdHMgaW4gZmlsdGVyPC9kaXY+Jztjb25zdCBkZWNrPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1kZWNrJyksY3VyQz12YWxpZC5maW5kKHg9PnguaWQ9PT1zZWxJZCksaWZyPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1pZnInKTtpZighY3VyQyl7ZGVjay5pbm5lckhUTUw9JzxkaXYgY2xhc3M9Y2staGVybyBzdHlsZT10ZXh0LWFsaWduOmNlbnRlcjtwYWRkaW5nOjMwcHg7Zm9udC13ZWlnaHQ6NjAwO2NvbG9yOiM0NzU1Njk+UXVldWUgQ2xlYXIhPC9kaXY+JztpZnIuc3JjPSdhYm91dDpibGFuayc7cmV0dXJuO31sb2FkT3YoY3VyQyk7Y29uc3QgZGw9cGFyc2VJbnQoY3VyQy5kbCwxMCl8fDA7bGV0IHBocz1bXTtpZihjdXJDLm92UGhzJiZjdXJDLm92UGhzLmxlbmd0aCl7cGhzPWN1ckMub3ZQaHMuc2xpY2UoKTtpZihjdXJDLmFjJiYhcGhzLnNvbWUocD0+cC5sLnRvTG93ZXJDYXNlKCkuaW5jbHVkZXMoJ2FsdCcpKSlwaHMucHVzaCh7bDonQWx0OiAnK2N1ckMuYWMsbjpjdXJDLmFwLHQ6J2FsdGVybmF0ZSd9KTt9ZWxzZXtjb25zdCBfcz1uZXcgU2V0KCk7Y29uc3QgX2FkZD0obCxuLHQpPT57Y29uc3Qgaz1fbm9ybVBoKG4pO2lmKGsubGVuZ3RoPj03JiYhX3MuaGFzKGspKXtfcy5hZGQoayk7cGhzLnB1c2goe2w6bCxuOm4sdDp0fSk7fWVsc2UgaWYoIW4mJnQ9PT0ncHJpbWFyeScpe3Bocy5wdXNoKHtsOmwsbjonJyx0OnR9KTt9fTtfYWRkKCdQcmltYXJ5IFBob25lJyxjdXJDLnAxLCdwcmltYXJ5Jyk7X2FkZCgnTW9iaWxlIFBob25lJyxjdXJDLnAyLCdtb2JpbGUnKTtfYWRkKCdXb3JrIFBob25lJyxjdXJDLnAzLCd3b3JrJyk7aWYoY3VyQy5hY3x8Y3VyQy5hcClfYWRkKCdBbHQ6ICcrKGN1ckMuYWN8fCdDb250YWN0JyksY3VyQy5hcCwnYWx0ZXJuYXRlJyk7fWNvbnN0IHZhbGlkUGhzPXBocy5maWx0ZXIocD0+cC5uKSxhbGxCYWQ9dmFsaWRQaHMubGVuZ3RoPjAmJnZhbGlkUGhzLmV2ZXJ5KHA9PmJwW2N1ckMuaWQrJ18nK3AudF0mJmJwW2N1ckMuaWQrJ18nK3AudF0uc3RhdHVzPT09J2JhZCcpO2NvbnN0IHBoSHRtbD1waHMubWFwKHA9PntpZighcC5uKXJldHVybic8ZGl2IGNsYXNzPWNrLXBoIHN0eWxlPW9wYWNpdHk6LjQ1PjxkaXY+PGRpdiBzdHlsZT1mb250LXNpemU6MTBweDtmb250LXdlaWdodDo3MDA7Y29sb3I6IzY0NzQ4Yj4nK3AubC50b1VwcGVyQ2FzZSgpKyc8L2Rpdj48ZGl2IHN0eWxlPWZvbnQtc2l6ZToxMi41cHg7Zm9udC13ZWlnaHQ6NjAwO2NvbG9yOiM5NGEzYjg7bWFyZ2luLXRvcDoycHg+Tm90IGxpc3RlZDwvZGl2PjwvZGl2PjwvZGl2Pic7Y29uc3QgaXNCPWJwW2N1ckMuaWQrJ18nK3AudF0mJmJwW2N1ckMuaWQrJ18nK3AudF0uc3RhdHVzPT09J2JhZCc7cmV0dXJuJzxkaXYgY2xhc3M9ImNrLXBoICcrKGlzQj8nYmFkJzonJykrJyI+PGRpdj48ZGl2IHN0eWxlPWZvbnQtc2l6ZToxMHB4O2ZvbnQtd2VpZ2h0OjcwMDtjb2xvcjojNjQ3NDhiPicrcC5sLnRvVXBwZXJDYXNlKCkrKGlzQj8nJzonICZtaWRkb3Q7IENMSUNLIFRPIENPUFknKSsnPC9kaXY+PGRpdiBjbGFzcz1jay1udW0gc3R5bGU9bWFyZ2luLXRvcDoycHggb25jbGljaz0iX2NrQ3AodGhpcyxcJycrcC5uKydcJykiPicrcC5uKyc8L2Rpdj48L2Rpdj48YnV0dG9uIG9uY2xpY2s9Il9ja0JhZChcJycrY3VyQy5pZCsnXCcsXCcnK3AubisnXCcsXCcnK3AudCsnXCcpIiBzdHlsZT0id2lkdGg6MjZweDtoZWlnaHQ6MjZweDtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjVweDtjb2xvcjojZmZmO2ZvbnQtc2l6ZToxMS41cHg7Zm9udC13ZWlnaHQ6NzAwO2N1cnNvcjpwb2ludGVyO2JhY2tncm91bmQ6JysoaXNCPycjMTBiOTgxJzonI2Y0M2Y1ZScpKyciPicrKGlzQj8nT0snOidYJykrJzwvYnV0dG9uPjwvZGl2Pic7fSkuam9pbignJyk7ZGVjay5pbm5lckhUTUw9JzxkaXYgY2xhc3M9Y2staGVybz48ZGl2IHN0eWxlPWRpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYmV0d2VlbjthbGlnbi1pdGVtczpmbGV4LXN0YXJ0O2dhcDo2cHg+PGRpdiBzdHlsZT1mb250LXNpemU6MTZweDtmb250LXdlaWdodDo4MDA7bGluZS1oZWlnaHQ6MS4yNTtjb2xvcjojMGYxNzJhPicrY3VyQy5ubSsnPC9kaXY+JysoY3VyQy5jcj8nPHNwYW4gc3R5bGU9ImJhY2tncm91bmQ6I2ZlZjNjNztib3JkZXI6MXB4IHNvbGlkICNmZGU2OGE7Y29sb3I6IzkyNDAwZTtmb250LXNpemU6MTBweDtmb250LXdlaWdodDo4MDA7cGFkZGluZzoycHggNnB4O2JvcmRlci1yYWRpdXM6NXB4O2ZsZXgtc2hyaW5rOjAiPkNSSVRJQ0FMPC9zcGFuPic6JycpKyc8L2Rpdj48ZGl2IHN0eWxlPWZvbnQtc2l6ZToxMnB4O2NvbG9yOiM2NDc0OGI7bWFyZ2luLXRvcDozcHg+Q29udHJhY3QgPGIgc3R5bGU9Y29sb3I6IzMzNDE1NT4nK2N1ckMuY24rJzwvYj4gJm1pZGRvdDsgVW5pdCA8YiBzdHlsZT1jb2xvcjojMzM0MTU1PicrY3VyQy5ybSsnPC9iPjwvZGl2PicrKHB0cFtjdXJDLmlkXT8oKCk9Pntjb25zdCBwPXB0cFtjdXJDLmlkXSxzPV9ja1B0cFN0YXQocCk7Y29uc3Qgc3Q9cz09PSdvdmVyZHVlJz8nYmFja2dyb3VuZDojZmVmMmYyO2JvcmRlcjoxcHggc29saWQgI2ZlY2FjYTtjb2xvcjojYjkxYzFjJzpzPT09J2R1ZSc/J2JhY2tncm91bmQ6I2ZmZmJlYjtib3JkZXI6MXB4IHNvbGlkICNmZGU2OGE7Y29sb3I6IzkyNDAwZSc6J2JhY2tncm91bmQ6I2VmZjZmZjtib3JkZXI6MXB4IHNvbGlkICNiZmRiZmU7Y29sb3I6IzFkNGVkOCc7Y29uc3QgbGI9cC5fcGFydGlhbD8nUEFSVElBTCAoJysocC5iYWxhbmNlQXRQcm9taXNlfHwnJykrJyDihpIgJytjdXJDLnRvdCsnKSc6cz09PSdvdmVyZHVlJz8nQlJPS0VOIFBUUCc6cz09PSdkdWUnPydQVFAgRFVFIFRPREFZJzonUFJPTUlTRSBUTyBQQVknO3JldHVybic8ZGl2IHN0eWxlPSJtYXJnaW4tdG9wOjdweDsnK3N0Kyc7Zm9udC1zaXplOjExcHg7Zm9udC13ZWlnaHQ6NzAwO3BhZGRpbmc6NXB4IDhweDtib3JkZXItcmFkaXVzOjZweDtkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyIj48c3Bhbj4nK2xiKyc6ICcrX2NrRm10RChwLnByb21pc2VEYXRlKSsnPC9zcGFuPjxidXR0b24gb25jbGljaz0iX2NrQ2xyUHRwKFwnJytjdXJDLmlkKydcJyxmYWxzZSkiIHRpdGxlPSJDbGVhciBQVFAiIHN0eWxlPSJiYWNrZ3JvdW5kOm5vbmU7Ym9yZGVyOm5vbmU7Y29sb3I6aW5oZXJpdDtmb250LXdlaWdodDo4MDA7Y3Vyc29yOnBvaW50ZXI7Zm9udC1zaXplOjEzcHg7cGFkZGluZzowIDNweCI+JnRpbWVzOzwvYnV0dG9uPjwvZGl2Pic7fSkoKTonJykrKHB0cFN0YXRzW2N1ckMuaWRdJiYocHRwU3RhdHNbY3VyQy5pZF0ua2VwdHx8cHRwU3RhdHNbY3VyQy5pZF0uYnJva2VuKT8nPGRpdiBzdHlsZT0ibWFyZ2luLXRvcDo1cHg7Zm9udC1zaXplOjEwLjVweDtmb250LXdlaWdodDo3MDA7Y29sb3I6IzQ3NTU2OTtkaXNwbGF5OmZsZXg7Z2FwOjhweCI+PHNwYW4+UFRQIEhpc3Rvcnk6PC9zcGFuPjxzcGFuIHN0eWxlPSJjb2xvcjojMDU5NjY5Ij4nKygocHRwU3RhdHNbY3VyQy5pZF0ua2VwdCl8fDApKycga2VwdDwvc3Bhbj48c3BhbiBzdHlsZT0iY29sb3I6I2RjMjYyNiI+JysoKHB0cFN0YXRzW2N1ckMuaWRdLmJyb2tlbil8fDApKycgYnJva2VuPC9zcGFuPjwvZGl2Pic6JycpKyhhbGxCYWQ/JzxkaXYgc3R5bGU9Im1hcmdpbi10b3A6N3B4O2JhY2tncm91bmQ6I2ZlZjJmMjtib3JkZXI6MXB4IHNvbGlkICNmZWNhY2E7Y29sb3I6I2I5MWMxYztmb250LXNpemU6MTFweDtmb250LXdlaWdodDo3MDA7cGFkZGluZzo1cHggOHB4O2JvcmRlci1yYWRpdXM6NnB4Ij5BTEwgUEhPTkUgTlVNQkVSUyBNQVJLRUQgQkFEPC9kaXY+JzonJykrJzxkaXYgY2xhc3M9Y2stYmFsLXJvdz48ZGl2IGNsYXNzPWNrLXN0YXQ+PGRpdiBzdHlsZT1mb250LXNpemU6MTBweDtmb250LXdlaWdodDo3MDA7Y29sb3I6IzY0NzQ4Yj5CQUxBTkNFIERVRTwvZGl2PjxkaXYgc3R5bGU9Zm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6ODAwO2NvbG9yOiNlYTU4MGM7bWFyZ2luLXRvcDoxcHg+JytjdXJDLnRvdCsnPC9kaXY+PGRpdiBzdHlsZT1mb250LXNpemU6MTBweDtjb2xvcjojNjQ3NDhiO21hcmdpbi10b3A6MXB4PlJlbnQgJytjdXJDLnJuKycgJm1pZGRvdDsgRmVlICcrY3VyQy5mZSsnPC9kaXY+PC9kaXY+PGRpdiBjbGFzcz1jay1zdGF0PjxkaXYgc3R5bGU9Zm9udC1zaXplOjEwcHg7Zm9udC13ZWlnaHQ6NzAwO2NvbG9yOiM2NDc0OGI+REFZUyBMQVRFPC9kaXY+PGRpdiBzdHlsZT0iZm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6ODAwO2NvbG9yOicrKGRsPj0zMD8nI2UxMWQ0OCc6JyMwZjE3MmEnKSsnO21hcmdpbi10b3A6MXB4Ij4nK2N1ckMuZGwrJzwvZGl2PjxkaXYgc3R5bGU9Zm9udC1zaXplOjEwcHg7Y29sb3I6IzY0NzQ4YjttYXJnaW4tdG9wOjFweD5UaHJ1ICcrY3VyQy5wdCsnPC9kaXY+PC9kaXY+PC9kaXY+PGRpdiBzdHlsZT0ibWFyZ2luLXRvcDo4cHg7Zm9udC1zaXplOjExcHg7Y29sb3I6IzQ3NTU2OTtiYWNrZ3JvdW5kOiNmOGZhZmM7cGFkZGluZzo2cHggOXB4O2JvcmRlci1yYWRpdXM6NnB4O2JvcmRlcjoxcHggc29saWQgI2UyZThmMDtkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW4iPjxzcGFuPkxhc3QgUGF5bWVudDwvc3Bhbj48c3Bhbj48YiBzdHlsZT1jb2xvcjojMGYxNzJhPicrKGN1ckMubHBhfHwnTi9BJykrJzwvYj4gKCcrKGN1ckMubHBkfHwnTi9BJykrJyk8L3NwYW4+PC9kaXY+PC9kaXY+PGRpdiBzdHlsZT1kaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2dhcDo2cHg+JytwaEh0bWwrJzwvZGl2PjxkaXYgc3R5bGU9ImRpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyIDEuNDVmcjtnYXA6N3B4O21hcmdpbi10b3A6MnB4Ij48YnV0dG9uIGNsYXNzPWNrLWFjdCBzdHlsZT1iYWNrZ3JvdW5kOiNmNTllMGI7Y29sb3I6IzBmMTcyYSBvbmNsaWNrPSJfY2tQcmV2KCkiPicrKHVuZG8ubGVuZ3RoPyc8LSBQcmV2ICgnK3VuZG8ubGVuZ3RoKycpJzonPC0gUHJldicpKyc8L2J1dHRvbj48YnV0dG9uIGNsYXNzPWNrLWFjdCBzdHlsZT1iYWNrZ3JvdW5kOiMxMGI5ODEgb25jbGljaz0iX2NrTmV4dChcJycrY3VyQy5pZCsnXCcpIj5OZXh0IChEb25lKSAtJmd0OzwvYnV0dG9uPjxidXR0b24gY2xhc3M9Y2stYWN0IHN0eWxlPWJhY2tncm91bmQ6IzI1NjNlYiBvbmNsaWNrPSJfY2tDdHIoXCcnK2N1ckMuaWQrJ1wnKSI+VmlldyBDb250cmFjdDwvYnV0dG9uPjxidXR0b24gY2xhc3M9Y2stYWN0IHN0eWxlPWJhY2tncm91bmQ6IzBkOTQ4OCBvbmNsaWNrPSJfY2tTbXMoXCcnK2N1ckMuaWQrJ1wnKSI+U2VuZCBTTVM8L2J1dHRvbj48L2Rpdj4nO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1zdCcpLnRleHRDb250ZW50PSdOT1RFUzogJytjdXJDLm5tKycgKCcrY3VyQy5jbisnKSc7aWYocmVsb2FkSWZyJiZjdXJDLm5sKXtpZnIuc3JjPWN1ckMubmw7aWZyLm9ubG9hZD0oKT0+d2lyZU5vdGVzKGlmcixjdXJDLmlkKTt9fWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1xJykub25pbnB1dD1lPT57cXJ5PWUudGFyZ2V0LnZhbHVlO3JlbmRlcih0cnVlKTt9O2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1zcnQnKS5vbmNoYW5nZT1lPT57c3J0PWUudGFyZ2V0LnZhbHVlO3JlbmRlcih0cnVlKTt9O2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1hdXRvJykub25jaGFuZ2U9ZT0+e2F1dG9OZXh0PWUudGFyZ2V0LmNoZWNrZWQ7fTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stcHRwLXBpbGwnKS5vbmNsaWNrPSgpPT57ZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2NrLWZsdHMgYnV0dG9uJykuZm9yRWFjaCh4PT54LmNsYXNzTGlzdC50b2dnbGUoJ2FjdCcseC5kYXRhc2V0LmY9PT0ncHRwJykpO2ZsdD0ncHRwJztyZW5kZXIodHJ1ZSk7fTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stcmVmJykub25jbGljaz0oKT0+e2NvbnN0IGY9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NrLWlmcicpO2lmKGYuc3JjKWYuc3JjPWYuc3JjO307ZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2NrLWZsdHMgYnV0dG9uJykuZm9yRWFjaChiPT5iLm9uY2xpY2s9KCk9Pntkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjY2stZmx0cyBidXR0b24nKS5mb3JFYWNoKHg9PnguY2xhc3NMaXN0LnJlbW92ZSgnYWN0JykpO2IuY2xhc3NMaXN0LmFkZCgnYWN0Jyk7Zmx0PWIuZGF0YXNldC5mO3JlbmRlcih0cnVlKTt9KTtkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxlPT57aWYod3JhcC5zdHlsZS5kaXNwbGF5PT09J25vbmUnfHwhZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoT0lEKXx8IWUuYWx0S2V5KXJldHVybjtjb25zdCBrPWUua2V5LnRvTG93ZXJDYXNlKCk7aWYoaz09PSduJyYmc2VsSWQpe2UucHJldmVudERlZmF1bHQoKTt3aW5kb3cuX2NrTmV4dChzZWxJZCk7fWVsc2UgaWYoaz09PSdwJyl7ZS5wcmV2ZW50RGVmYXVsdCgpO3dpbmRvdy5fY2tQcmV2KCk7fWVsc2UgaWYoaz09PSdjJyYmc2VsSWQpe2UucHJldmVudERlZmF1bHQoKTt3aW5kb3cuX2NrQ3RyKHNlbElkKTt9ZWxzZSBpZihrPT09J3MnJiZzZWxJZCl7ZS5wcmV2ZW50RGVmYXVsdCgpO3dpbmRvdy5fY2tTbXMoc2VsSWQpO319KTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stY2xzJykub25jbGljaz0oKT0+d3JhcC5yZW1vdmUoKTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2stbWluJykub25jbGljaz0oKT0+e3dyYXAuc3R5bGUuZGlzcGxheT0nbm9uZSc7aWYoIWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjay1yZW9wZW4nKSl7Y29uc3QgYj1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtiLmlkPSdjay1yZW9wZW4nO2IudGV4dENvbnRlbnQ9J09wZW4gQ29ja3BpdCc7Yi5zdHlsZS5jc3NUZXh0PSdwb3NpdGlvbjpmaXhlZDtib3R0b206MTZweDtyaWdodDoxNnB4O3otaW5kZXg6OTk5OTk7YmFja2dyb3VuZDojMGYxNzJhO2NvbG9yOiNmZmY7Ym9yZGVyOjFweCBzb2xpZCAjMzM0MTU1O2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjExcHggMThweDtmb250LXdlaWdodDo3MDA7Y3Vyc29yOnBvaW50ZXI7Ym94LXNoYWRvdzowIDEwcHggMjVweCByZ2JhKDAsMCwwLC4zKSc7Yi5vbmNsaWNrPSgpPT57d3JhcC5zdHlsZS5kaXNwbGF5PSdmbGV4Jzt9O2RvY3VtZW50LmJvZHkuYXBwZW5kQ2hpbGQoYik7fX07cmVuZGVyKHRydWUpO3N5bmNGYih0cnVlKTtzZXRJbnRlcnZhbCgoKT0+c3luY0ZiKGZhbHNlKSw1MDAwKTt9KSgpOw==&quot;);if(document.querySelector(&#x27;.report tbody tr&#x27;)){new Function(c)();return;}const m=location.pathname.match(/\/Affiliate\/([^\/]+)/i);if(!m){alert(&#x27;Open any WebSelfStorage page first.&#x27;);return;}const w=window.open(&#x27;/Affiliate/&#x27;+m[1]+&#x27;/Reports/GetReportArguments/3dba783d-53db-48a1-9559-4a857b86b401&#x27;,&#x27;_blank&#x27;);if(!w){alert(&#x27;Allow popups for webselfstorage.com so the 1-click launcher can open the report tab.&#x27;);return;}let submitted=false,tries=0;const iv=setInterval(()=&gt;{tries++;if(w.closed||tries&gt;120){clearInterval(iv);return;}try{const d=w.document;if(!d||d.readyState!==&#x27;complete&#x27;)return;if(d.querySelector(&#x27;.report tbody tr&#x27;)){clearInterval(iv);w.eval(c);return;}if(!submitted&amp;&amp;d.location.href.includes(&#x27;GetReportArguments&#x27;)){const ins=Array.from(d.querySelectorAll(&#x27;input[type=&quot;text&quot;],input[type=&quot;number&quot;],input:not([type])&#x27;)).filter(el=&gt;el.offsetParent!==null&amp;&amp;!el.readOnly&amp;&amp;!el.disabled);if(ins.length&gt;=2){ins[0].value=&#x27;6&#x27;;ins[0].dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));ins[0].dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));ins[1].value=&#x27;180&#x27;;ins[1].dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));ins[1].dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));const btn=d.querySelector(&#x27;input[type=&quot;submit&quot;],button[type=&quot;submit&quot;],.btn-primary,.btn-success&#x27;);if(btn){submitted=true;btn.click();}}}}catch(e){}},400);})();">⚡ WSS Cockpit PTP</a>
+          <button class="btn btn-blue" id="copy-btn">📋 Copy Code (Backup Method)</button>
+          <button class="btn btn-dark" id="toggle-code">👁️ View Code</button>
+        </div>
+        <p class="hint"><strong>Updating from an older version?</strong> Drag this new orange button onto your bar, then right-click your old bookmark and choose <strong>Delete</strong> so you don't accidentally click the old one.</p>
+        <div id="code-drawer" style="display:none;">
+          <textarea id="code-box" class="code-box" readonly></textarea>
+          <p class="hint"><strong>If dragging doesn't work:</strong> Click <em>Copy Code</em> above, then right-click an empty spot on your bookmarks bar &rarr; <strong>Add page...</strong> &rarr; type <code>WSS Cockpit PTP</code> for Name &rarr; click inside URL, press <kbd>Ctrl</kbd>+<kbd>V</kbd>, and click <strong>Save</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-num">3</span> Try It for the First Time</h2>
+        <div class="grid-3">
+          <div class="mini">
+            <strong>1. Log into WebSelfStorage</strong>
+            <span>Open the WSS tab you normally use at work. Any page inside WSS works.</span>
+          </div>
+          <div class="mini">
+            <strong>2. Click your new bookmark</strong>
+            <span>Click <strong>⚡ WSS Cockpit PTP</strong> on your bookmarks bar <em>once</em>.</span>
+          </div>
+          <div class="mini">
+            <strong>3. What you should see</strong>
+            <span>A new tab opens, fills in <strong>6 to 180 days</strong> automatically, runs the report, and opens the Cockpit dashboard right over it.</span>
+          </div>
+        </div>
+        <div class="callout blue" style="margin-top:12px;">
+          <strong>Wait a few seconds!</strong> WebSelfStorage can take 3–10 seconds to finish loading the report rows. Don't click the bookmark over and over—just let the new tab finish loading.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🚦 Did a New Tab Fail to Open? (Pop-up Blocker Help)</h2>
+        <p style="margin:0 0 8px;color:#cbd5e1;">If you clicked the bookmark on a WSS page and <strong>nothing opened</strong> (or a box said <em>"Allow popups"</em>), your browser blocked the new tab to be safe. Here is how to allow it:</p>
+        <div class="grid-2">
+          <div class="mini">
+            <strong>Option A: Allow Pop-ups (Fastest — 1 click)</strong>
+            <span>Look at the far right side of your address bar for a small icon with a red <strong>X</strong> (blocked pop-up). Click it, pick <strong>"Always allow pop-ups and redirects from webselfstorage.com"</strong>, click <strong>Done</strong>, and click your bookmark again.</span>
+          </div>
+          <div class="mini">
+            <strong>Option B: Can't Change Pop-up Settings?</strong>
+            <span>If a work computer won't let you turn off the pop-up blocker, just open the <strong>Collection Worksheet</strong> report yourself in WSS first, run it like normal, and <em>then</em> click your bookmark. It will launch right on top of the page—no pop-up needed!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>✅ Quick Setup Checklist</h2>
+        <label class="check-item"><input type="checkbox" /> <span><strong>My bookmarks bar is showing</strong> — I can see the row of saved links under the address bar.</span></label>
+        <label class="check-item"><input type="checkbox" /> <span><strong>I dragged the orange button onto the bar</strong> — I see <strong>⚡ WSS Cockpit PTP</strong> saved there (and deleted any old version).</span></label>
+        <label class="check-item"><input type="checkbox" /> <span><strong>I am logged into WebSelfStorage</strong> — I have a WSS tab open and ready.</span></label>
+        <label class="check-item"><input type="checkbox" /> <span><strong>First click worked</strong> — Clicking the bookmark opened the report &amp; launched the Cockpit <em>(if blocked, I allowed pop-ups OR opened the Collection Worksheet first)</em>.</span></label>
+      </div>
+    </section>
+
+    <!-- TAB 2: FEATURES -->
+    <section id="tab-features" class="panel">
+      <div class="card">
+        <h2>✨ WSS Collection Cockpit v2.7 (PTP PRO)</h2>
+        <p style="margin:0;color:#cbd5e1;">Turn WebSelfStorage's Collection Worksheet into a fast, keyboard-driven calling dashboard with live Promise-to-Pay tracking, bad-number syncing, and quick disposition notes.</p>
+        <div class="stat-row">
+          <div class="stat-box"><div class="num">5s</div><div class="lbl">Install</div></div>
+          <div class="stat-box"><div class="num">6–180d</div><div class="lbl">Auto Filter</div></div>
+          <div class="stat-box"><div class="num">5s</div><div class="lbl">Live Sync</div></div>
+          <div class="stat-box"><div class="num">Zero</div><div class="lbl">Extensions</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🆚 What's New vs. Previous Version</h2>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Previous</th><th>v2.7 (PTP PRO)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Promise-to-Pay (PTP) System</strong></td>
+              <td style="color:var(--muted);">None</td>
+              <td>Inline calendar picker, <strong>PTP</strong> filter tab, topbar PTP pill, and status badges: <em>Upcoming</em>, <em>Due Today</em>, <em>Broken</em>, and <em>Partial</em>.<span class="tag-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>PTP Auto-Reconciliation &amp; History</strong></td>
+              <td style="color:var(--muted);">None</td>
+              <td>Tracks <code>kept</code> vs <code>broken</code> counts per contract in Firebase (<code>ptpHistory</code> &amp; <code>promisesToPay</code>). Auto-clears &amp; counts <strong>kept</strong> when balance hits $0.<span class="tag-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Smart Queue Hiding</strong></td>
+              <td style="color:var(--muted);">Shows all unpaid</td>
+              <td>Hides active <strong>upcoming</strong> PTPs from the main Queue so you don't accidentally call someone before their promised date.<span class="tag-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Overview Phone Scraper</strong></td>
+              <td style="color:var(--muted);">Worksheet only</td>
+              <td>Fetches <code>/Contract/Overview/&lt;id&gt;</code> in the background to pull Primary, Mobile, Work, and Alternate numbers and dedupe them.<span class="tag-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>All Bad Numbers Warning</strong></td>
+              <td style="color:var(--muted);">Individual badges</td>
+              <td>Shows an <strong>ALL PHONE NUMBERS MARKED BAD</strong> banner when every valid number on file is flagged bad.<span class="tag-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Live Multi-PC Sync</strong></td>
+              <td style="color:var(--muted);">LocalStorage focus</td>
+              <td>Polls Firebase every 5 seconds for call history, bad numbers, active PTPs, and PTP stats.</td>
+            </tr>
+            <tr>
+              <td><strong>Clean Relaunch &amp; Base64 Packaging</strong></td>
+              <td style="color:var(--muted);">URL-encoded raw</td>
+              <td>Clears any old overlay before launching fresh, wrapped in a compact base64 <code>atob()</code> payload.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: FULL INTERACTIVE COCKPIT PREVIEW -->
+    <section id="tab-preview" class="panel">
+      <div class="card" style="padding:14px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="font-size:13px;color:#cbd5e1;">
+          <strong>Interactive UI Sandbox:</strong> Click customers, filter tabs, phone numbers, <strong style="color:#fda4af;">X</strong>/<strong style="color:#6ee7b7;">OK</strong> bad-number toggles, quick disposition buttons, the inline <strong>PTP calendar</strong>, or <strong>Submit</strong>. <em>(Mock data only)</em>
+        </div>
+        <button class="btn btn-dark" style="padding:7px 12px;font-size:12px;" onclick="simReset()">↺ Reset Sandbox</button>
+      </div>
+
+      <button id="ck-reopen-sim" onclick="simRestore()">Open Cockpit (Preview)</button>
+
+      <div class="ck-sim-wrap" id="ck-sim-wrap">
+        <!-- Top Bar -->
+        <div id="ck-top">
+          <div class="ck-brand">
+            <span class="ck-dot"></span>
+            <span>WSS COCKPIT v2.7 (PTP PRO)</span>
+            <span class="ck-pill" id="sim-prog-txt">Done: 0 / 5 (0%)</span>
+            <span class="ck-pill" id="sim-rem-bal" style="color:#34d399;border-color:rgba(52,211,153,.3);">Queue: $0.00</span>
+            <span class="ck-pill" id="sim-timer" style="color:#60a5fa;border-color:rgba(96,165,250,.3);">00:00</span>
+            <span class="ck-pill" id="sim-vel" style="color:#fbbf24;border-color:rgba(251,191,36,.3);">Session: 0</span>
+            <span class="ck-pill" id="sim-ptp-pill" style="cursor:pointer;color:#a5b4fc;border-color:rgba(165,180,252,.3);" title="Jump to PTP tab">PTP: 0</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:11px;font-weight:500;display:flex;align-items:center;gap:4px;cursor:pointer;background:#1e293b;padding:3px 9px;border-radius:6px;border:1px solid #334155;color:#e2e8f0;">
+              <input type="checkbox" id="sim-auto" checked style="accent-color:#10b981;cursor:pointer;" /> Auto-Next on Save
+            </label>
+            <button class="ck-act" style="background:#334155;padding:4px 10px;font-size:11px;" onclick="simMinimize()">Minimize</button>
+            <button class="ck-act" style="background:#e11d48;padding:4px 9px;font-size:11px;" onclick="simReset();toast('Sandbox reset (in WSS, Close exits the overlay)')">Close</button>
+          </div>
+        </div>
+        <div id="ck-prog-bar"><div id="ck-prog-fill"></div></div>
+
+        <!-- 3-Column Cockpit Main -->
+        <div id="ck-main">
+          <!-- Left Rail -->
+          <div id="ck-rail">
+            <div id="ck-rail-top">
+              <input id="ck-q" placeholder="Search name, unit, contract, phone..." />
+              <div id="ck-flts">
+                <button class="act" data-f="all">Queue</button>
+                <button data-f="crit">Critical</button>
+                <button data-f="30p">30d+</button>
+                <button data-f="hi">$500+</button>
+                <button data-f="ptp">PTP</button>
+                <button data-f="done">Done</button>
+              </div>
+              <select id="ck-srt">
+                <option value="default">Sort: Worksheet Order</option>
+                <option value="dl_hi">Days Late: High to Low</option>
+                <option value="bal_hi">Balance: High to Low</option>
+                <option value="dl_lo">Days Late: Low to High</option>
+              </select>
+            </div>
+            <div id="ck-list"></div>
+          </div>
+
+          <!-- Middle Deck -->
+          <div id="ck-deck"></div>
+
+          <!-- Right Stage (Notes & Disposition) -->
+          <div id="ck-stage">
+            <div id="ck-stage-hdr">
+              <span id="sim-stage-title">CONTRACT NOTES &amp; DISPOSITION</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:10px;font-weight:500;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:4px;">Alt+N Next | Alt+P Prev | Alt+C Contract | Alt+S SMS</span>
+                <button onclick="toast('Notes reloaded')" style="padding:2px 8px;border:1px solid #cbd5e1;background:#fff;border-radius:5px;cursor:pointer;font-size:10.5px;font-weight:600;color:#334155;">Reload Notes</button>
+              </div>
+            </div>
+            <div id="ck-notes-body">
+              <div class="ck-note-box">
+                <label style="font-size:11px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">Note Text</label>
+                <textarea id="sim-ta" class="ck-ta" placeholder="Click quick disposition buttons below or type a note..."></textarea>
+                <div class="ck-disp">
+                  <div class="ck-disp-col">
+                    <span style="font-size:9px;font-weight:800;background:#dbeafe;color:#1d4ed8;padding:2px 5px;border-radius:4px;text-align:center;text-transform:uppercase;letter-spacing:.3px;">Primary &amp; Outreach</span>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Left primary voicemail')">Left primary voicemail</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Primary voicemail full')">Primary voicemail full</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Primary voicemail not setup')">Primary voicemail not setup</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Primary number disconnected')">Primary number disconnected</button>
+                    <button type="button" id="sim-ptp-btn" onclick="simToggleCal(event)" style="width:100%;font-size:10.5px;padding:4px 7px;border:1px solid #93c5fd;border-radius:5px;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">Customer will pay by &#128197;</button>
+                    <div id="sim-cal-box" class="ck-cal-box"></div>
+                    <span style="font-size:9px;font-weight:800;background:#d1fae5;color:#047857;padding:2px 5px;border-radius:4px;text-align:center;text-transform:uppercase;letter-spacing:.3px;margin-top:3px;">Outreach</span>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Sent primary an email')">Sent primary an email</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Sent SMS')">Sent SMS</button>
+                  </div>
+                  <div class="ck-disp-col">
+                    <span style="font-size:9px;font-weight:800;background:#ede9fe;color:#6d28d9;padding:2px 5px;border-radius:4px;text-align:center;text-transform:uppercase;letter-spacing:.3px;">Alternate</span>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Left alternate voicemail')">Left alternate voicemail</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Alternate voicemail full')">Alternate voicemail full</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Alternate number disconnected')">Alternate number disconnected</button>
+                    <button type="button" class="ck-qbtn" onclick="simAddNote('Spoke with alternate to have the primary call us')">Spoke with alternate to have the primary call us</button>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;">
+                  <label style="font-size:11.5px;font-weight:600;color:#334155;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                    <input type="checkbox" id="sim-crit-cb" checked style="accent-color:#ef4444;" /> Critical Note
+                  </label>
+                  <button type="button" onclick="simSubmitNote()" style="background:#10b981;border:none;color:#fff;font-weight:700;font-size:12px;padding:6px 16px;border-radius:7px;cursor:pointer;">Submit</button>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto;">
+                <table class="ck-tbl">
+                  <thead><tr><th>Note</th><th>Type</th><th>Date</th></tr></thead>
+                  <tbody id="sim-notes-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KEYS & WORKFLOW -->
+    <section id="tab-shortcuts" class="panel">
+      <div class="card">
+        <h2>⌨️ Keyboard Shortcuts</h2>
+        <div class="grid-2">
+          <div class="mini"><strong><kbd>Alt</kbd> + <kbd>N</kbd> — Next (Done)</strong><span>Marks the current contract done (hidden for 24 hrs) and jumps to the next one.</span></div>
+          <div class="mini"><strong><kbd>Alt</kbd> + <kbd>P</kbd> — Previous / Undo</strong><span>Undoes the last completed call and pulls that contract right back up.</span></div>
+          <div class="mini"><strong><kbd>Alt</kbd> + <kbd>C</kbd> — View Contract</strong><span>Minimizes the Cockpit and opens the full Contract Overview in WSS.</span></div>
+          <div class="mini"><strong><kbd>Alt</kbd> + <kbd>S</kbd> — Send SMS</strong><span>Minimizes the Cockpit and triggers the WSS SMS bubble for that customer.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🧠 Quick Disposition &amp; Auto-Next</h2>
+        <p style="margin:0;color:#cbd5e1;">Inside the embedded Notes pane, the Cockpit adds one-click buttons for primary voicemails, outreach, alternate contacts, and the inline <strong>Promise to Pay</strong> calendar. <strong>Critical Note</strong> is auto-checked for you.</p>
+        <div class="callout blue">
+          <strong>Auto-Next on Save:</strong> Keep it checked in the top bar. Submitting a note automatically marks the customer done and loads the next contract 650ms later.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FAQ -->
+    <section id="tab-faq" class="panel">
+      <div class="card">
+        <h2>❓ Frequently Asked Questions</h2>
+        <input type="text" class="faq-search" id="faq-search" placeholder="Search questions (e.g. popup, broken, sync, phones, minimize, close)..." />
+        <div id="faq-list">
+          <details open>
+            <summary>My work computer won't let me allow pop-ups—can I still use this?</summary>
+            <div class="ans">Yes! You only need pop-ups for the 1-click auto-opener. Simply go to the <strong>Collection Worksheet</strong> report in WebSelfStorage yourself and run it (6 to 180 days). Once the list of customers is on screen, click your <strong>⚡ WSS Cockpit PTP</strong> bookmark—it will open right over that tab without needing any pop-up permission.</div>
+          </details>
+          <details>
+            <summary>Nothing happens when I click the bookmark—or it says "Allow popups"</summary>
+            <div class="ans">Your browser blocked the new tab the launcher tried to open. Click the pop-up blocked icon in your address bar, select <strong>Always allow pop-ups and redirects from webselfstorage.com</strong>, and click the bookmark again.</div>
+          </details>
+          <details>
+            <summary>It says "Open any WebSelfStorage page first."</summary>
+            <div class="ans">The bookmark needs to read your store's Affiliate ID from the WSS URL (<code>/Affiliate/&lt;ID&gt;/...</code>). Make sure you're logged into WebSelfStorage and on a WSS tab before clicking it.</div>
+          </details>
+          <details>
+            <summary>Why did a customer disappear from my Queue?</summary>
+            <div class="ans">Either they were marked <strong>Done</strong> (hidden for 24 hours—check the <strong>Done</strong> tab or press <kbd>Alt</kbd>+<kbd>P</kbd> to undo), OR they have an active <strong>upcoming Promise to Pay</strong> date in the future (check the <strong>PTP</strong> tab). Broken/overdue and due-today PTPs stay visible in the Queue.</div>
+          </details>
+          <details>
+            <summary>How do I click a number to copy it or mark it bad?</summary>
+            <div class="ans">Click any phone number directly in the card to copy the clean 10-digit version to your clipboard. Click the red <strong>X</strong> button next to a number to mark it bad across all store PCs; click <strong>OK</strong> to restore it.</div>
+          </details>
+          <details>
+            <summary>What happens when a customer pays after promising a date?</summary>
+            <div class="ans">When you reload the worksheet, the Cockpit reconciles active PTPs. If the balance hits <strong>$0</strong> or the contract leaves the delinquent report, it clears the PTP and increments that customer's <strong>kept</strong> count.</div>
+          </details>
+          <details>
+            <summary>Does this work on multiple computers at the counter?</summary>
+            <div class="ans">Yes. Call history, bad phone numbers, active PTPs, and kept/broken PTP stats sync through Firebase every <strong>5 seconds</strong>.</div>
+          </details>
+          <details>
+            <summary>How do I temporarily hide the Cockpit?</summary>
+            <div class="ans">Click <strong>Minimize</strong> in the top-right corner. A floating <strong>Open Cockpit</strong> button appears in the bottom-right corner so you can jump back in without reloading.</div>
+          </details>
+          <details>
+            <summary>Does this install a Chrome extension?</summary>
+            <div class="ans">No. It's a pure JavaScript bookmarklet stored in your bookmarks bar. Deleting the bookmark removes it completely.</div>
+          </details>
+          <details>
+            <summary>The Notes pane looks blank or stale—what should I do?</summary>
+            <div class="ans">Click <strong>Reload Notes</strong> in the top-right of the notes header. If your WSS login timed out, refresh the main WSS tab and relaunch.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer>WSS Collection Cockpit v2.7 (PTP PRO) · Pure browser bookmarklet</footer>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+    const BM_CODE = document.getElementById('bm-link').getAttribute('href');
+    document.getElementById('code-box').value = BM_CODE;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    // Page Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('bm-link').addEventListener('click', e => {
+      e.preventDefault();
+      toast('Drag this button to your bookmarks bar instead of clicking it!');
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(BM_CODE).then(() => toast('Bookmarklet code copied!'));
+      } else {
+        const box = document.getElementById('code-box');
+        document.getElementById('code-drawer').style.display = 'block';
+        box.select();
+        document.execCommand('copy');
+        toast('Bookmarklet code copied!');
+      }
+    });
+
+    document.getElementById('toggle-code').addEventListener('click', () => {
+      const d = document.getElementById('code-drawer');
+      d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('faq-search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('#faq-list details').forEach(d => {
+        const hit = !q || d.textContent.toLowerCase().includes(q);
+        d.style.display = hit ? 'block' : 'none';
+        if (q && hit) d.open = true;
+      });
+    });
+
+    // ===== FULL INTERACTIVE COCKPIT SANDBOX =====
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function addDaysISO(n) {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function fmtD(iso) {
+      if (!iso) return '';
+      const a = iso.split('-');
+      return a.length === 3 ? parseInt(a[1], 10) + '/' + parseInt(a[2], 10) + '/' + a[0] : iso;
+    }
+    function ptpStat(p) {
+      if (!p || !p.promiseDate) return '';
+      const td = todayISO();
+      if (td > p.promiseDate) return 'overdue';
+      if (td === p.promiseDate) return 'due';
+      return 'upcoming';
+    }
+    function parseBal(s) { return parseFloat((s || '0').replace(/[$,]/g, '')) || 0; }
+
+    let simCusts, simDone, simBad, simPtp, simStats, simUndo, simFlt, simSrt, simQry, simSel, simSess, simStart, simCalDate;
+
+    function simInitData() {
+      simCusts = [
+        { id: 'c1', cn: 'C-84210', nm: 'Jordan Ellis', rm: 'B-104', pt: '11/14/2026', dl: '42', fe: '$35.00', rn: '$505.00', tot: '$540.00', lpa: '$165.00', lpd: '10/14/2026', cr: true,
+           phs: [{ l: 'Primary Phone', n: '(618) 555-0142', t: 'primary' }, { l: 'Mobile Phone', n: '(618) 555-0198', t: 'mobile_1' }, { l: 'Alt: Pat Ellis', n: '(618) 555-0177', t: 'alternate' }],
+           notes: [
+             { t: 'Spoke with customer, promised full balance by promised date.', type: 'Critical Note', d: '12/18/2026' },
+             { t: 'Delinquency stage 2 notice sent automatically.', type: 'Wss Task User', d: '12/10/2026' }
+           ] },
+        { id: 'c2', cn: 'C-84509', nm: 'Taylor Brooks', rm: 'A-212', pt: '12/08/2026', dl: '18', fe: '$20.00', rn: '$190.00', tot: '$210.00', lpa: '$190.00', lpd: '11/08/2026', cr: false,
+           phs: [{ l: 'Primary Phone', n: '(618) 555-0114', t: 'primary' }, { l: 'Work Phone', n: '(618) 555-0163', t: 'work' }],
+           notes: [
+             { t: 'Left primary voicemail; Sent SMS', type: 'Critical Note', d: '12/20/2026' }
+           ] },
+        { id: 'c3', cn: 'C-83988', nm: 'Casey Morgan', rm: 'C-08', pt: '11/25/2026', dl: '31', fe: '$25.00', rn: '$360.00', tot: '$385.00', lpa: '$120.00', lpd: '10/25/2026', cr: false,
+           phs: [{ l: 'Primary Phone', n: '(618) 555-0129', t: 'primary' }],
+           notes: [
+             { t: 'Called customer said they will pay balance soon.', type: 'Critical Note', d: '12/22/2026' }
+           ] },
+        { id: 'c4', cn: 'C-85102', nm: 'Morgan Lee', rm: 'D-315', pt: '12/17/2026', dl: '9', fe: '$15.00', rn: '$150.00', tot: '$165.00', lpa: '$150.00', lpd: '11/17/2026', cr: false,
+           phs: [{ l: 'Primary Phone', n: '(618) 555-0188', t: 'primary' }, { l: 'Mobile Phone', n: '(618) 555-0155', t: 'mobile_1' }],
+           notes: [
+             { t: 'Delinquency stage 1 reminder emailed.', type: 'Wss Task User', d: '12/19/2026' }
+           ] },
+        { id: 'c5', cn: 'C-83114', nm: 'Sam Rivera', rm: 'B-209', pt: '10/29/2026', dl: '58', fe: '$50.00', rn: '$625.00', tot: '$675.00', lpa: '$200.00', lpd: '09/29/2026', cr: true,
+           phs: [{ l: 'Primary Phone', n: '(618) 555-0131', t: 'primary' }],
+           notes: [
+             { t: 'Primary number disconnected', type: 'Critical Note', d: '12/15/2026' }
+           ] }
+      ];
+      simDone = {};
+      simBad = { c5_primary: true };
+      simPtp = {
+        c1: { promiseDate: addDaysISO(-4), balanceAtPromise: '$540.00', brokenCounted: true },
+        c3: { promiseDate: addDaysISO(5), balanceAtPromise: '$385.00' }
+      };
+      simStats = { c1: { kept: 1, broken: 1 }, c3: { kept: 2, broken: 0 } };
+      simUndo = [];
+      simFlt = 'all';
+      simSrt = 'default';
+      simQry = '';
+      simSel = 'c1';
+      simSess = 0;
+      simStart = Date.now();
+      simCalDate = new Date();
+    }
+
+    function simRender() {
+      let doneCnt = 0, remBal = 0, ptpOver = 0, ptpDue = 0, ptpTot = 0;
+      simCusts.forEach(c => {
+        const b = parseBal(c.tot);
+        if (simDone[c.id]) doneCnt++;
+        else remBal += b;
+        const p = simPtp[c.id];
+        if (p) {
+          ptpTot++;
+          const st = ptpStat(p);
+          if (st === 'overdue') ptpOver++;
+          else if (st === 'due') ptpDue++;
+        }
+      });
+
+      const pp = document.getElementById('sim-ptp-pill');
+      if (ptpOver > 0) {
+        pp.textContent = `PTP: ${ptpOver} overdue` + (ptpDue ? ` / ${ptpDue} due` : '');
+        pp.style.color = '#fca5a5'; pp.style.borderColor = 'rgba(248,113,113,.5)'; pp.style.background = 'rgba(127,29,29,.6)';
+      } else if (ptpDue > 0) {
+        pp.textContent = `PTP: ${ptpDue} due today`;
+        pp.style.color = '#fde68a'; pp.style.borderColor = 'rgba(251,191,36,.4)'; pp.style.background = 'rgba(120,53,15,.5)';
+      } else {
+        pp.textContent = `PTP: ${ptpTot}`;
+        pp.style.color = '#a5b4fc'; pp.style.borderColor = 'rgba(165,180,252,.3)'; pp.style.background = 'rgba(30,41,59,.85)';
+      }
+
+      const pct = Math.round((doneCnt / simCusts.length) * 100);
+      document.getElementById('ck-prog-fill').style.width = pct + '%';
+      document.getElementById('sim-prog-txt').textContent = `Done: ${doneCnt} / ${simCusts.length} (${pct}%)`;
+      document.getElementById('sim-rem-bal').textContent = `Queue: $${remBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('sim-vel').textContent = `Session: ${simSess}`;
+
+      let list = simCusts.filter(c => {
+        if (simQry) {
+          const q = simQry.toLowerCase();
+          const phStr = c.phs.map(p => p.n).join(' ');
+          if (!(c.nm + ' ' + c.cn + ' ' + c.rm + ' ' + phStr).toLowerCase().includes(q)) return false;
+        }
+        const isD = !!simDone[c.id];
+        const dl = parseInt(c.dl, 10) || 0;
+        const bal = parseBal(c.tot);
+        const cp = simPtp[c.id], cps = cp ? ptpStat(cp) : '';
+        if (simFlt === 'ptp') return !!cp;
+        if (simFlt === 'done') return isD;
+        if (simFlt === 'crit') return c.cr && !isD;
+        if (simFlt === '30p') return dl >= 30 && !isD;
+        if (simFlt === 'hi') return bal >= 500 && !isD;
+        if (cps === 'upcoming') return false;
+        return !isD;
+      });
+
+      if (simSrt === 'dl_hi') list.sort((a,b) => parseInt(b.dl,10) - parseInt(a.dl,10));
+      if (simSrt === 'dl_lo') list.sort((a,b) => parseInt(a.dl,10) - parseInt(b.dl,10));
+      if (simSrt === 'bal_hi') list.sort((a,b) => parseBal(b.tot) - parseBal(a.tot));
+      if (simFlt === 'ptp') list.sort((a,b) => (simPtp[a.id]?.promiseDate || '9999') < (simPtp[b.id]?.promiseDate || '9999') ? -1 : 1);
+      else if (simFlt === 'all') list.sort((a,b) => (ptpStat(simPtp[a.id]) === 'overdue' ? 0 : 1) - (ptpStat(simPtp[b.id]) === 'overdue' ? 0 : 1));
+
+      if (!simSel || !list.some(x => x.id === simSel)) {
+        simSel = list.length ? list[0].id : null;
+      }
+
+      document.getElementById('ck-list').innerHTML = list.map(c => {
+        const dl = parseInt(c.dl, 10) || 0;
+        const p = simPtp[c.id];
+        const pBadge = p ? (() => {
+          const s = ptpStat(p);
+          const style = s === 'overdue' ? 'background:#fee2e2;color:#b91c1c' : s === 'due' ? 'background:#fef3c7;color:#92400e' : 'background:#dbeafe;color:#1d4ed8';
+          const lbl = s === 'overdue' ? 'BROKEN' : s === 'due' ? 'DUE' : 'PTP';
+          return ` <span style="font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:3px;${style}">${lbl} ${fmtD(p.promiseDate).replace(/\/20\d\d$/,'')}</span>`;
+        })() : '';
+        return `<div class="ck-item ${c.id === simSel ? 'sel' : ''} ${simDone[c.id] ? 'done' : ''}" onclick="simPick('${c.id}')">
+          <div style="min-width:0;padding-right:5px;">
+            <div style="font-size:11.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nm}</div>
+            <div style="font-size:10.5px;color:#64748b;margin-top:1px;">Unit <b>${c.rm}</b> &middot; <span style="font-weight:600;color:${dl >= 30 ? '#e11d48' : '#475569'}">${dl}d late</span>${pBadge}</div>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#0f172a;background:#f1f5f9;padding:2px 6px;border-radius:5px;flex-shrink:0;">${c.tot}</div>
+        </div>`;
+      }).join('') || '<div style="padding:18px;text-align:center;font-size:11.5px;color:#64748b;">No contracts in filter</div>';
+
+      const deck = document.getElementById('ck-deck');
+      const cur = simCusts.find(x => x.id === simSel);
+      if (!cur) {
+        deck.innerHTML = '<div class="ck-hero" style="text-align:center;padding:28px;font-weight:600;color:#475569;">Queue Clear!</div>';
+        document.getElementById('sim-stage-title').textContent = 'CONTRACT NOTES & DISPOSITION';
+        document.getElementById('sim-notes-tbody').innerHTML = '';
+        return;
+      }
+
+      const allBad = cur.phs.length > 0 && cur.phs.every(p => simBad[cur.id + '_' + p.t]);
+      const phHtml = cur.phs.map(p => {
+        const isB = !!simBad[cur.id + '_' + p.t];
+        return `<div class="ck-ph ${isB ? 'bad' : ''}">
+          <div>
+            <div style="font-size:9.5px;font-weight:700;color:#64748b;">${p.l.toUpperCase()}${isB ? '' : ' &middot; CLICK TO COPY'}</div>
+            <div class="ck-num" style="margin-top:1px;" onclick="simCopy(this,'${p.n}')">${p.n}</div>
+          </div>
+          <button onclick="simToggleBad('${cur.id}','${p.t}')" style="width:24px;height:24px;border:none;border-radius:5px;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;background:${isB ? '#10b981' : '#f43f5e'}">${isB ? 'OK' : 'X'}</button>
+        </div>`;
+      }).join('');
+
+      const p = simPtp[cur.id];
+      const pBanner = p ? (() => {
+        const s = ptpStat(p);
+        const st = s === 'overdue' ? 'background:#fef2f2;border:1px solid #fecaca;color:#b91c1c' : s === 'due' ? 'background:#fffbeb;border:1px solid #fde68a;color:#92400e' : 'background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8';
+        const lb = s === 'overdue' ? 'BROKEN PTP' : s === 'due' ? 'PTP DUE TODAY' : 'PROMISE TO PAY';
+        return `<div style="margin-top:7px;${st};font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;">
+          <span>${lb}: ${fmtD(p.promiseDate)}</span>
+          <button onclick="simClearPtp('${cur.id}')" title="Clear PTP" style="background:none;border:none;color:inherit;font-weight:800;cursor:pointer;font-size:13px;padding:0 3px;">&times;</button>
+        </div>`;
+      })() : '';
+
+      const sts = simStats[cur.id];
+      const statsHtml = (sts && (sts.kept || sts.broken))
+        ? `<div style="margin-top:5px;font-size:10px;font-weight:700;color:#475569;display:flex;gap:8px;"><span>PTP History:</span><span style="color:#059669;">${sts.kept || 0} kept</span><span style="color:#dc2626;">${sts.broken || 0} broken</span></div>`
+        : '';
+
+      const dl = parseInt(cur.dl, 10) || 0;
+      deck.innerHTML = `<div class="ck-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+          <div style="font-size:15px;font-weight:800;line-height:1.25;color:#0f172a;">${cur.nm}</div>
+          ${cur.cr ? '<span style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;flex-shrink:0;">CRITICAL</span>' : ''}
+        </div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">Contract <b style="color:#334155;">${cur.cn}</b> &middot; Unit <b style="color:#334155;">${cur.rm}</b></div>
+        ${pBanner}${statsHtml}
+        ${allBad ? '<div style="margin-top:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:6px;">ALL PHONE NUMBERS MARKED BAD</div>' : ''}
+        <div class="ck-bal-row">
+          <div class="ck-stat">
+            <div style="font-size:9.5px;font-weight:700;color:#64748b;">BALANCE DUE</div>
+            <div style="font-size:16.5px;font-weight:800;color:#ea580c;margin-top:1px;">${cur.tot}</div>
+            <div style="font-size:9.5px;color:#64748b;margin-top:1px;">Rent ${cur.rn} &middot; Fee ${cur.fe}</div>
+          </div>
+          <div class="ck-stat">
+            <div style="font-size:9.5px;font-weight:700;color:#64748b;">DAYS LATE</div>
+            <div style="font-size:16.5px;font-weight:800;color:${dl >= 30 ? '#e11d48' : '#0f172a'};margin-top:1px;">${cur.dl}</div>
+            <div style="font-size:9.5px;color:#64748b;margin-top:1px;">Thru ${cur.pt}</div>
+          </div>
+        </div>
+        <div style="margin-top:7px;font-size:10.5px;color:#475569;background:#f8fafc;padding:5px 8px;border-radius:6px;border:1px solid #e2e8f0;display:flex;justify-content:space-between;">
+          <span>Last Payment</span><span><b style="color:#0f172a;">${cur.lpa}</b> (${cur.lpd})</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${phHtml}</div>
+      <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:6px;margin-top:2px;">
+        <button class="ck-act" style="background:#f59e0b;color:#0f172a;" onclick="simPrev()">${simUndo.length ? '&lt;- Prev (' + simUndo.length + ')' : '&lt;- Prev'}</button>
+        <button class="ck-act" style="background:#10b981;" onclick="simNext('${cur.id}')">Next (Done) -&gt;</button>
+        <button class="ck-act" style="background:#2563eb;" onclick="toast('Opens full Contract Overview in WSS')">View Contract</button>
+        <button class="ck-act" style="background:#0d9488;" onclick="toast('Triggers WSS SMS popup for ' + '${cur.nm}')">Send SMS</button>
+      </div>`;
+
+      document.getElementById('sim-stage-title').textContent = `NOTES: ${cur.nm} (${cur.cn})`;
+      document.getElementById('sim-notes-tbody').innerHTML = cur.notes.map(n => {
+        const cls = n.type === 'Critical Note' ? 'crit' : 'sys';
+        return `<tr class="${cls}"><td>${n.t}</td><td>${n.type}</td><td>${n.d}</td></tr>`;
+      }).join('');
+    }
+
+    function simRenderCal() {
+      const box = document.getElementById('sim-cal-box');
+      const y = simCalDate.getFullYear(), m = simCalDate.getMonth(), now = new Date();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      let html = `<div class="ck-cal-hdr">
+        <button type="button" class="ck-cal-nav" onclick="simCalShift(-1)">&lt;</button>
+        <span>${months[m]} ${y}</span>
+        <button type="button" class="ck-cal-nav" onclick="simCalShift(1)">&gt;</button>
+      </div><div class="ck-cal-grid">`;
+      ['S','M','T','W','T','F','S'].forEach(d => html += `<div class="ck-cal-dow">${d}</div>`);
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMo = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMo; d++) {
+        const isTod = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+        const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        html += `<button type="button" class="ck-cal-day ${isTod ? 'tod' : ''}" onclick="simPickDate('${iso}',${m + 1},${d},${y})">${d}</button>`;
+      }
+      html += `</div>`;
+      box.innerHTML = html;
+    }
+
+    window.simPick = id => { simSel = id; simStart = Date.now(); simRender(); };
+    window.simCopy = (el, num) => {
+      const cl = num.replace(/[^\d]/g, '');
+      if (navigator.clipboard) navigator.clipboard.writeText(cl.length === 10 ? cl : num).catch(() => {});
+      const o = el.textContent;
+      el.textContent = 'Copied!'; el.style.color = '#10b981';
+      setTimeout(() => { el.textContent = o; el.style.color = ''; }, 800);
+    };
+    window.simToggleBad = (id, t) => {
+      const k = id + '_' + t;
+      simBad[k] = !simBad[k];
+      simRender();
+    };
+    window.simClearPtp = id => {
+      delete simPtp[id];
+      toast('PTP cleared');
+      simRender();
+    };
+    window.simNext = id => {
+      if (!id) return;
+      simDone[id] = true;
+      simUndo.push(id);
+      simSess++;
+      simSel = null;
+      simStart = Date.now();
+      simRender();
+    };
+    window.simPrev = () => {
+      const id = simUndo.pop();
+      if (!id) { toast('Nothing to undo'); return; }
+      delete simDone[id];
+      if (simSess > 0) simSess--;
+      simSel = id;
+      simStart = Date.now();
+      simRender();
+    };
+    window.simAddNote = txt => {
+      const ta = document.getElementById('sim-ta');
+      const v = ta.value.trim();
+      if (!v.includes(txt)) ta.value = v ? v + '; ' + txt : txt;
+      ta.focus();
+    };
+    window.simToggleCal = e => {
+      e.stopPropagation();
+      const box = document.getElementById('sim-cal-box');
+      if (box.style.display === 'block') box.style.display = 'none';
+      else { simCalDate = new Date(); simRenderCal(); box.style.display = 'block'; }
+    };
+    window.simCalShift = delta => {
+      simCalDate = new Date(simCalDate.getFullYear(), simCalDate.getMonth() + delta, 1);
+      simRenderCal();
+    };
+    window.simPickDate = (iso, m, d, y) => {
+      if (!simSel) return;
+      simAddNote(`Called customer said they will pay balance on ${m}/${d}/${y}.`);
+      simPtp[simSel] = { promiseDate: iso, balanceAtPromise: (simCusts.find(x => x.id === simSel)?.tot || '') };
+      document.getElementById('sim-cal-box').style.display = 'none';
+      toast(`PTP saved for ${m}/${d}/${y}!`);
+      simRender();
+    };
+    window.simSubmitNote = () => {
+      const cur = simCusts.find(x => x.id === simSel);
+      const ta = document.getElementById('sim-ta');
+      if (!cur) return;
+      const txt = ta.value.trim();
+      if (!txt) { toast('Enter or pick a note first'); return; }
+      const isCrit = document.getElementById('sim-crit-cb').checked;
+      const now = new Date();
+      const ds = `${now.getMonth()+1}/${now.getDate()}/${now.getFullYear()}`;
+      cur.notes.unshift({ t: txt, type: isCrit ? 'Critical Note' : 'Note', d: ds });
+      ta.value = '';
+      toast('Note saved!');
+      simRender();
+      if (document.getElementById('sim-auto').checked) {
+        setTimeout(() => simNext(cur.id), 450);
+      }
+    };
+    window.simMinimize = () => {
+      document.getElementById('ck-sim-wrap').style.display = 'none';
+      document.getElementById('ck-reopen-sim').style.display = 'block';
+    };
+    window.simRestore = () => {
+      document.getElementById('ck-sim-wrap').style.display = 'block';
+      document.getElementById('ck-reopen-sim').style.display = 'none';
+    };
+    window.simReset = () => {
+      simInitData();
+      document.getElementById('ck-q').value = '';
+      document.getElementById('ck-srt').value = 'default';
+      document.querySelectorAll('#ck-flts button').forEach(b => b.classList.toggle('act', b.dataset.f === 'all'));
+      simRestore();
+      simRender();
+    };
+
+    document.getElementById('ck-q').addEventListener('input', e => { simQry = e.target.value; simRender(); });
+    document.getElementById('ck-srt').addEventListener('change', e => { simSrt = e.target.value; simRender(); });
+    document.getElementById('sim-ptp-pill').addEventListener('click', () => {
+      simFlt = 'ptp';
+      document.querySelectorAll('#ck-flts button').forEach(b => b.classList.toggle('act', b.dataset.f === 'ptp'));
+      simRender();
+    });
+    document.querySelectorAll('#ck-flts button').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#ck-flts button').forEach(x => x.classList.remove('act'));
+        b.classList.add('act');
+        simFlt = b.dataset.f;
+        simRender();
+      });
+    });
+
+    setInterval(() => {
+      const s = Math.floor((Date.now() - simStart) / 1000);
+      const el = document.getElementById('sim-timer');
+      if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+
+    simInitData();
+    simRender();
+  </script>
+</body>
+</html>
